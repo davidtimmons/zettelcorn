@@ -1,0 +1,37 @@
+{
+  "name": "zettelcorn",
+  "version": "0.5.4",
+  "description": "CLI utilities for managing your Zettelkasten knowledge base.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "zettelcorn": "./lib/zettelcorn.ts"
+  },
+  "imports": {
+    "#cli": "./lib/cli/mod.ts",
+    "#commands": "./lib/commands/mod.ts",
+    "#command-init": "./lib/commands/init/mod.ts",
+    "#command-inject-id": "./lib/commands/inject_id/mod.ts",
+    "#command-inject-keywords": "./lib/commands/inject_keywords/mod.ts",
+    "#command-inject-title": "./lib/commands/inject_title/mod.ts",
+    "#command-new-zettel": "./lib/commands/new_zettel/mod.ts",
+    "#command-rename-files": "./lib/commands/rename_files/mod.ts",
+    "#config-files": "./lib/config_files/mod.ts",
+    "#utilities": "./lib/utilities/mod.ts"
+  },
+  "scripts": {
+    "start": "bun run ./lib/zettelcorn.ts",
+    "test": "bun test",
+    "typecheck": "bun --bun tsc --noEmit",
+    "compile": "bun build --compile ./lib/zettelcorn.ts --outfile ./dist/zettelcorn"
+  },
+  "dependencies": {
+    "cac": "^7.1.1",
+    "js-yaml": "^5.6.1",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}
