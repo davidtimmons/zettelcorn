@@ -13,7 +13,7 @@ CLI utilities for managing your Zettelkasten knowledge base.
 1. [Overview](#-overview)
 1. [Install](#-install)
 1. [Documentation](#-documentation)
-1. [Develop](#-development)
+1. [Develop](#-develop)
 1. [Contribute](#-contribute)
 1. [Credits](#-credits)
 1. [License](#-license)
@@ -28,65 +28,46 @@ Zettelcorn takes the manual labor out of maintaining a digital Zettelkasten. Add
 
 ## [🠕](#-table-of-contents) Install
 
-1. Install Deno by following [the steps on the official website](https://deno.land/#installation).
+1. Install Bun by following [the steps on the official website](https://bun.sh/docs/installation).
 2. Open a terminal window.
-3. Run the Zettelcorn CLI script remotely.
+3. Install the Zettelcorn CLI globally from GitHub:
 
 ```bash
-$> deno run --import-map=import_map.json --allow-read --allow-write https://raw.githubusercontent.com/davidtimmons/zettelcorn/master/lib/zettelcorn.ts
+$> bun add -g github:davidtimmons/zettelcorn
 ```
 
-After running Zettelcorn, Deno will cache all its dependencies. You will need to include a
-`--reload` flag whenever you want Deno to update your cache to use the latest Zettelcorn version.
-
-### Deno Compatibility
-
-Zettelcorn was last tested with Deno `1.21.0`.
-
-### Deno Flags
-
-- `--allow-read` - Zettelcorn reads zettel files from your file system.
-- `--allow-write` - Zettelcorn modifies and writes files but always with your permission.
-- `--reload` - Updates the Deno cache to use the latest version of Zettelcorn.
-
-### Linux
-
-Consider creating an alias in your `.bashrc` (or equivalent) configuration file to make
-running Zettelcorn easier.
+4. Run `zettelcorn` from your terminal (works on Linux, macOS, and Windows PowerShell):
 
 ```bash
-alias zettelcorn="deno run --import-map=import_map.json --allow-read --allow-write https://raw.githubusercontent.com/davidtimmons/zettelcorn/master/lib/zettelcorn.ts"
+$> zettelcorn
+```
+
+### Bun Compatibility
+
+Zettelcorn was last tested with Bun v1.
+
+### Install from a Local Clone
+
+If you prefer to run Zettelcorn from a local copy of the repository, install its dependencies and link the CLI binary onto your `PATH`:
+
+```bash
+$> git clone https://github.com/davidtimmons/zettelcorn.git
+$> cd zettelcorn
+$> bun install
+$> bun link
 ```
 
 ```bash
 $> zettelcorn
 ```
 
-### Windows
+### Standalone Executable
 
-Consider adding a function to your PowerShell profile to make running Zettelcorn easier.
-To do so, first create a profile that will load scripts when opening PowerShell.
+Bun can also compile Zettelcorn into a single standalone binary with no runtime dependencies:
 
-```powershell
-$> Set-ExecutionPolicy -Scope CurrentUser Unrestricted
-$> New-Item $profile -Type File -Force
-$> notepad $profile
-```
-
-Then, paste a `zettelcorn` function into the profile open in Notepad.
-
-```powershell
-function zettelcorn {
-  $im = "https://raw.githubusercontent.com/davidtimmons/zettelcorn/master/import_map.json";
-  $zc = "https://raw.githubusercontent.com/davidtimmons/zettelcorn/master/lib/zettelcorn.ts";
-  deno.exe run --import-map=$im --allow-read --allow-write $zc @args
-}
-```
-
-Finally, run `zettelcorn` from a PowerShell prompt.
-
-```powershell
-$> zettelcorn
+```bash
+$> bun run compile
+$> ./dist/zettelcorn
 ```
 
 ### Caution
@@ -100,22 +81,37 @@ See [the Zettelcorn manual](./MANUAL.md) for detailed instructions on using this
 
 ## [🠕](#-table-of-contents) Develop
 
-Zettelcorn includes a permissive license. You are free to modify the source code to suit your needs. Use the included `Makefile` to run this project, or use Deno directly from the command line.
+Zettelcorn includes a permissive license. You are free to modify the source code to suit your needs. Use `bun` and the scripts defined in `package.json` to develop and test locally.
 
-After cloning the project, install and cache the dependencies:
+After cloning the project, install dependencies:
 
-- `make install` or
-- `deno cache --reload --lock=lock.json ./deps.ts`
+```bash
+$> bun install
+```
 
-Run the Zettelcorn test suite with the following command:
+Run the Zettelcorn test suite:
 
-- `make test` or
-- `deno test --lock=lock.json --import-map=import_map.json --allow-read --allow-write ./test/`
+```bash
+$> bun test
+```
 
-Run Zettelcorn from a local directory with this command:
+Run TypeScript type-checking:
 
-- `make run` or
-- `deno run --lock=lock.json --import-map=import_map.json --allow-read --allow-write ./lib/zettelcorn.ts`
+```bash
+$> bun run typecheck
+```
+
+Run Zettelcorn directly from the repository:
+
+```bash
+$> bun start
+```
+
+Compile a standalone binary into `./dist/zettelcorn`:
+
+```bash
+$> bun run compile
+```
 
 ## [🠕](#-table-of-contents) Contribute
 

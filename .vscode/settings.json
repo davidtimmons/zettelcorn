@@ -1,11 +1,9 @@
 {
-    "cSpell.words": [
-        "deno",
-        "zettel"
-    ],
-    "deno.config": "./tsconfig.json",
-    "deno.enable": true,
-    "deno.importMap": "./import_map.json",
-    "editor.tabSize": 2,
-    "markdown.extension.toc.updateOnSave": false
+  "cSpell.words": [
+    "zettel",
+    "zettelcorn",
+    "zettelkasten"
+  ],
+  "editor.tabSize": 2,
+  "markdown.extension.toc.updateOnSave": false
 }

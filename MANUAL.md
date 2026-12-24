@@ -297,13 +297,13 @@ The film Alien debuted in 1979 with an estimated budget of $11,000,000 USD.
 In 2020, that same amount would be worth roughly $39,000,000 USD.
 ```
 
-## [🠕](#zettelcorn-cli-documentation) `new.zettel [options] [directory]`
+## [🠕](#zettelcorn-cli-documentation) `new.zettel [options] <directory>`
 
 Create one or many new zettel files.
 
 ### API
 
-- `[directory]` - The directory where the new zettel files will be created
+- `directory` - The directory where the new zettel files will be created
 - `[options]`:
   - `--total [n]` - Create \[n\] new zettel files (default: `1`)
   - `--default` - Ignore the local zettel template if it exists
