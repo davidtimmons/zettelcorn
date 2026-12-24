@@ -7,16 +7,14 @@
  * @see {@link https://github.com/cacjs/cac|Command And Conquer}
  */
 
+import { cac as CAC } from "cac";
+import { Flags as InitFlags } from "#command-init";
+import { Flags as InjectIdFlags } from "#command-inject-id";
+import { Flags as InjectKeywordsFlags } from "#command-inject-keywords";
+import { Flags as InjectTitleFlags } from "#command-inject-title";
+import { Flags as NewZettelFlags } from "#command-new-zettel";
+import { Flags as RenameFilesFlags } from "#command-rename-files";
 import type * as T from "./types.ts";
-import {
-  CAC,
-  InitFlags,
-  InjectIdFlags,
-  InjectKeywordsFlags,
-  InjectTitleFlags,
-  NewZettelFlags,
-  RenameFilesFlags,
-} from "./deps.ts";
 
 export function init(options: T.TCLIInit): void {
   const flags: T.TCLIFlags = CAC(options.appName);
@@ -31,18 +29,20 @@ export function init(options: T.TCLIInit): void {
   flags.help();
   flags.version(options.appVersion);
 
-  if (Deno.args.length > 0) {
-    _tryParse(flags);
+  const argv = options.argv ?? process.argv;
+  if (argv.slice(2).length > 0) {
+    _tryParse(flags, argv);
   } else {
     flags.outputHelp();
   }
 }
 
-function _tryParse(flags: T.TCLIFlags): void {
+function _tryParse(flags: T.TCLIFlags, argv?: string[]): void {
   try {
-    flags.parse();
+    flags.parse(argv);
   } catch (err) {
-    if (err.name === "CACError") {
+    if (err instanceof Error && err.name === "CACError") {
+      process.exitCode = 1;
       console.error([
         `error: ${err.message}`,
         "",

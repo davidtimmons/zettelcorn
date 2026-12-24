@@ -5,20 +5,20 @@
  * @see module:cli/mod
  */
 
-import type {
-  InitTypes,
-  InjectIdTypes,
-  InjectKeywordsTypes,
-  InjectTitleTypes,
-  NewZettelTypes,
-  RenameFilesTypes,
-} from "./deps.ts";
+import type { CAC } from "cac";
+import type { Types as InitTypes } from "#command-init";
+import type { Types as InjectIdTypes } from "#command-inject-id";
+import type { Types as InjectKeywordsTypes } from "#command-inject-keywords";
+import type { Types as InjectTitleTypes } from "#command-inject-title";
+import type { Types as NewZettelTypes } from "#command-new-zettel";
+import type { Types as RenameFilesTypes } from "#command-rename-files";
 
-export type TCLIFlags = any; // cacjs library object
+export type TCLIFlags = CAC;
 
 export interface TCLIInit {
   readonly appName: string;
   readonly appVersion: string;
+  readonly argv?: string[];
   readonly init?: InitTypes.TInitRun;
   readonly injectId?: InjectIdTypes.TInjectIdRun;
   readonly injectKeywords?: InjectKeywordsTypes.TInjectKeywordsRun;

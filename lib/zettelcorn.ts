@@ -1,19 +1,18 @@
+#!/usr/bin/env bun
 /**
  * Zettelcorn CLI entry point that exposes all public commands to the user.
  * @module zettelcorn
  */
 
+import { CLI } from "#cli";
+import Init from "#command-init";
+import InjectId from "#command-inject-id";
+import InjectKeywords from "#command-inject-keywords";
+import InjectTitle from "#command-inject-title";
+import NewZettel from "#command-new-zettel";
+import RenameFiles from "#command-rename-files";
+import Commands from "#commands";
 import Env from "../env.ts";
-import { CLI } from "CLI";
-import Commands from "Commands";
-import Init from "CommandInit";
-import InjectId from "CommandInjectId";
-import InjectKeywords from "CommandInjectKeywords";
-import InjectTitle from "CommandInjectTitle";
-import NewZettel from "CommandNewZettel";
-import RenameFiles from "CommandRenameFiles";
-
-// Required Deno flags: --unstable --allow-read --allow-write
 
 CLI.init({
   appVersion: Env.ZETTELCORN_VERSION,
