@@ -1,6 +1,9 @@
-import { Asserts, Path, Utilities as $ } from "DepsTest";
-import { InjectKeywords } from "CommandInjectKeywords";
-const { assertEquals, assertThrows } = Asserts;
+import { describe, expect, test } from "bun:test";
+import * as FS from "node:fs";
+import * as Path from "node:path";
+import { InjectKeywords } from "#command-inject-keywords";
+import * as $ from "#utilities";
+
 const { _yamlTransformation } = InjectKeywords.__private__;
 
 const MENU_OPTIONS = Object.freeze({
@@ -23,99 +26,99 @@ const TRANSFORM_OPTIONS = Object.freeze({
   path: "",
 });
 
-Deno.test(
-  {
-    name: "suite :: COMMANDS/INJECT_KEYWORDS/INJECT_KEYWORDS",
-    ignore: true,
-    fn() {},
-  },
-);
+describe("suite :: COMMANDS/INJECT_KEYWORDS/INJECT_KEYWORDS", () => {
+  test("_yamlTransformation() should inject topic tags into a YAML object", () => {
+    const actual01 = _yamlTransformation(MENU_OPTIONS, {
+      ...TRANSFORM_OPTIONS,
+    });
+    expect(actual01).toEqual({ keywords: [] });
 
-Deno.test("_yamlTransformation() should inject topic tags into a YAML object", () => {
-  const actual01 = _yamlTransformation(MENU_OPTIONS, { ...TRANSFORM_OPTIONS });
-  assertEquals(actual01, { keywords: [] });
+    const actual02 = _yamlTransformation(MENU_OPTIONS, {
+      ...TRANSFORM_OPTIONS,
+      fileContent: "#hello #world",
+      fileYAML: { keywords: ["hello", "world"] },
+    });
+    expect(actual02).toEqual({ keywords: ["hello", "world"] });
 
-  const actual02 = _yamlTransformation(MENU_OPTIONS, {
-    ...TRANSFORM_OPTIONS,
-    fileContent: "#hello #world",
-    fileYAML: { keywords: ["hello", "world"] },
+    const actual03 = _yamlTransformation(MENU_OPTIONS, {
+      ...TRANSFORM_OPTIONS,
+      fileContent: "#hello #world",
+      fileYAML: { keywords: ["foo"] },
+    });
+    expect(actual03).toEqual({ keywords: ["hello", "world"] });
+
+    const shouldThrow = () =>
+      _yamlTransformation({
+        ...MENU_OPTIONS,
+        merge: true,
+      }, {
+        ...TRANSFORM_OPTIONS,
+        fileContent: "#hi",
+        fileYAML: { keywords: 42 },
+      });
+    expect(shouldThrow).toThrow();
   });
-  assertEquals(actual02, { keywords: ["hello", "world"] });
 
-  const actual03 = _yamlTransformation(MENU_OPTIONS, {
-    ...TRANSFORM_OPTIONS,
-    fileContent: "#hello #world",
-    fileYAML: { keywords: ["foo"] },
-  });
-  assertEquals(actual03, { keywords: ["hello", "world"] });
+  test("_yamlTransformation() should handle menu options when injecting topic tags", () => {
+    const actual01 = _yamlTransformation({
+      ...MENU_OPTIONS,
+      skip: true,
+    }, {
+      ...TRANSFORM_OPTIONS,
+      fileContent: "#hello #world",
+      fileYAML: { keywords: ["foo"] },
+    });
+    expect(actual01).toEqual({ keywords: ["foo"] });
 
-  const shouldThrow = () =>
-    _yamlTransformation({
+    const actual02 = _yamlTransformation({
       ...MENU_OPTIONS,
       merge: true,
     }, {
       ...TRANSFORM_OPTIONS,
-      fileContent: "#hi",
-      fileYAML: { keywords: 42 },
+      fileContent: "#hello #world",
+      fileYAML: { keywords: ["foo"] },
     });
-  assertThrows(shouldThrow);
-});
-
-Deno.test("_yamlTransformation() should handle menu options when injecting topic tags", () => {
-  const actual01 = _yamlTransformation({
-    ...MENU_OPTIONS,
-    skip: true,
-  }, {
-    ...TRANSFORM_OPTIONS,
-    fileContent: "#hello #world",
-    fileYAML: { keywords: ["foo"] },
-  });
-  assertEquals(actual01, { keywords: ["foo"] }, "skip");
-
-  const actual02 = _yamlTransformation({
-    ...MENU_OPTIONS,
-    merge: true,
-  }, {
-    ...TRANSFORM_OPTIONS,
-    fileContent: "#hello #world",
-    fileYAML: { keywords: ["foo"] },
-  });
-  assertEquals(actual02, { keywords: ["hello", "world", "foo"] }, "merge");
-});
-
-Deno.test("run() should find all keywords and inject them into files", async () => {
-  // setup
-  const basePath = "./test/test_data/inject/keywords";
-  const test01Path = Deno.realPathSync(Path.join(basePath, "test01.md"));
-  const test02Path = Deno.realPathSync(Path.join(basePath, "test02.md"));
-  const test01Content = Deno.readTextFileSync(test01Path);
-  const test02Content = Deno.readTextFileSync(test02Path);
-
-  // test before
-  const test01YAML = $.parseFrontmatter(test01Content);
-  const test02YAML = $.parseFrontmatter(test02Content);
-  assertEquals(test01YAML.keywords, ["foo"]);
-  assertEquals(test02YAML.keywords, undefined);
-
-  // modify files
-  await InjectKeywords.run({
-    ...MENU_OPTIONS,
-    directory: basePath,
-    merge: true,
-    silent: true,
+    expect(actual02).toEqual({ keywords: ["hello", "world", "foo"] });
   });
 
-  const test01NewContent = Deno.readTextFileSync(test01Path);
-  const test02NewContent = Deno.readTextFileSync(test02Path);
-  Deno.writeTextFileSync(test01Path, test01Content);
-  Deno.writeTextFileSync(test02Path, test02Content);
+  test("run() should find all keywords and inject them into files", async () => {
+    // setup
+    const basePath = "./test/test_data/inject/keywords";
+    const test01Path = FS.realpathSync(Path.join(basePath, "test01.md"));
+    const test02Path = FS.realpathSync(Path.join(basePath, "test02.md"));
+    const test01Content = FS.readFileSync(test01Path, "utf8");
+    const test02Content = FS.readFileSync(test02Path, "utf8");
 
-  // test after
-  const test01NewYAML = $.parseFrontmatter(test01NewContent);
-  const test02NewYAML = $.parseFrontmatter(test02NewContent);
-  assertEquals(test01NewYAML.keywords, ["hello", "world", "foo"]);
-  assertEquals(
-    test02NewYAML.keywords,
-    ["hello", "world", "another", "thing", "down", "here"],
-  );
+    // test before
+    const test01YAML = $.parseFrontmatter(test01Content);
+    const test02YAML = $.parseFrontmatter(test02Content);
+    expect(test01YAML.keywords).toEqual(["foo"]);
+    expect(test02YAML.keywords).toBeUndefined();
+
+    // modify files
+    await InjectKeywords.run({
+      ...MENU_OPTIONS,
+      directory: basePath,
+      merge: true,
+      silent: true,
+    });
+
+    const test01NewContent = FS.readFileSync(test01Path, "utf8");
+    const test02NewContent = FS.readFileSync(test02Path, "utf8");
+    FS.writeFileSync(test01Path, test01Content, "utf8");
+    FS.writeFileSync(test02Path, test02Content, "utf8");
+
+    // test after
+    const test01NewYAML = $.parseFrontmatter(test01NewContent);
+    const test02NewYAML = $.parseFrontmatter(test02NewContent);
+    expect(test01NewYAML.keywords).toEqual(["hello", "world", "foo"]);
+    expect(test02NewYAML.keywords).toEqual([
+      "hello",
+      "world",
+      "another",
+      "thing",
+      "down",
+      "here",
+    ]);
+  });
 });

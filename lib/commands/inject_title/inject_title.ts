@@ -6,8 +6,8 @@
  * @see module:commands/inject_title/mod
  */
 
+import * as $ from "#utilities";
 import { TExitCodes, TStatusCodes } from "../mod.ts";
-import { Utilities as $ } from "./deps.ts";
 import type * as Types from "./types.ts";
 import * as Status from "./ui/status.ts";
 
@@ -26,7 +26,7 @@ export async function run(
   } catch (err) {
     Status.notifyUserOfExit({
       ...options,
-      error: err,
+      error: $.toError(err),
       exitCode: TExitCodes.UNKNOWN_ERROR,
     });
     throw err;
@@ -102,7 +102,7 @@ async function _confirmChangeWithUser(
       ...options,
       exitCode: TExitCodes.NO_TITLE_FOUND,
     });
-    Deno.exit();
+    process.exit(1);
   }
 
   const userResponse = await Status.confirmChange({
@@ -113,7 +113,7 @@ async function _confirmChangeWithUser(
 
   // Process user response.
   const changeRejected = userResponse.match(/[yY]/) === null;
-  if (changeRejected) Deno.exit();
+  if (changeRejected) process.exit(0);
 }
 
 async function _write(
@@ -123,7 +123,7 @@ async function _write(
   const path = file.path;
   const content = $.prependFrontmatter(file.fileContent, file.yaml);
 
-  await Deno.writeTextFile(path, content, { create: false });
+  await $.writeExistingTextFile(path, content);
 
   if (!options.silent && options.verbose) {
     $.notifyUserOfChange(path, file.yaml.title);

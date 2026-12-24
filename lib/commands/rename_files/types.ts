@@ -6,7 +6,7 @@
  */
 
 import type * as CT from "../types.ts";
-import type { CLITypes } from "./deps.ts";
+import type { Types as CLITypes } from "#cli";
 
 export type TRenameFilesOptions = CLITypes.TCLIStandardOptions & {
   dashed: boolean;
@@ -22,8 +22,8 @@ export interface TRenameFilesRun {
   (options: TRenameFilesRunOptions): TRenameFilesRunResult;
 }
 
-export type TRenameFilesWriteOptions = TRenameFilesRunOptions & {
-  readonly applyPattern: TRenameFilesTransform | Function;
-};
+export type TRenameFilesTransform = (yaml: { [key: string]: any }) => string;
 
-type TRenameFilesTransform = (yaml: { [key: string]: any }) => string;
+export type TRenameFilesWriteOptions = TRenameFilesRunOptions & {
+  readonly applyPattern: TRenameFilesTransform;
+};

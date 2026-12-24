@@ -5,6 +5,6 @@
 
 export { default } from "./inject_keywords.ts";
 export * as InjectKeywords from "./inject_keywords.ts";
-export * as Types from "./types.ts";
+export type * as Types from "./types.ts";
 export * as Flags from "./ui/flags.ts";
 export * as Status from "./ui/status.ts";

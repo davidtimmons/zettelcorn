@@ -5,8 +5,9 @@
  * @see module:commands/inject_title/mod
  */
 
+import Colors from "picocolors";
+import * as $ from "#utilities";
 import { TExitCodes } from "../../mod.ts";
-import { Colors, Utilities as $ } from "../deps.ts";
 import type { TInjectTitleRunOptions } from "../types.ts";
 
 /// TYPES ///

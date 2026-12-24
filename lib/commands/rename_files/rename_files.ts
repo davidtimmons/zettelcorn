@@ -6,8 +6,10 @@
  * @see module:commands/rename_files/mod
  */
 
+import * as FS from "node:fs";
+import * as Path from "node:path";
+import * as $ from "#utilities";
 import { TExitCodes, TStatusCodes } from "../mod.ts";
-import { Path, Utilities as $ } from "./deps.ts";
 import type * as Types from "./types.ts";
 import * as Status from "./ui/status.ts";
 
@@ -21,7 +23,7 @@ export async function run(
       ...options,
       exitCode: TExitCodes.INVALID_PATTERN,
     });
-    Deno.exit();
+    process.exit(1);
   }
 
   // The file renaming function requires a valid file and YAML object.
@@ -36,7 +38,7 @@ export async function run(
   } catch (err) {
     Status.notifyUserOfExit({
       ...options,
-      error: err,
+      error: $.toError(err),
       exitCode: TExitCodes.UNKNOWN_ERROR,
     });
     throw err;
@@ -71,7 +73,7 @@ export async function run(
 async function _confirmChangeWithUser(
   options: Types.TRenameFilesRunOptions,
   fileQueue: $.TReadResult[],
-  applyPattern: Function,
+  applyPattern: Types.TRenameFilesTransform,
 ): Promise<void> {
   // Find the first file example with a YAML object.
   const firstExample = $.findFirstExample(fileQueue, (file) => {
@@ -85,7 +87,7 @@ async function _confirmChangeWithUser(
       ...options,
       exitCode: TExitCodes.NO_FRONTMATTER_FOUND,
     });
-    Deno.exit();
+    process.exit(1);
   }
 
   const userResponse = await Status.confirmChange({
@@ -96,7 +98,7 @@ async function _confirmChangeWithUser(
 
   // Process user response.
   const changeRejected = userResponse.match(/[yY]/) === null;
-  if (changeRejected) Deno.exit();
+  if (changeRejected) process.exit(0);
 }
 
 async function _write(
@@ -105,13 +107,13 @@ async function _write(
 ): Promise<void> {
   const basePath = Path.dirname(file.path);
   const newName = options.applyPattern(file.yaml);
-  const newPath = Path.join.apply(null, [basePath, newName]);
+  const newPath = Path.join(basePath, newName);
   const oldPath = file.path;
 
   // Skip files with the same path rather than failing.
   if (newPath === oldPath) return;
 
-  await Deno.rename(oldPath, newPath);
+  await FS.promises.rename(oldPath, newPath);
 
   if (!options.silent && options.verbose) {
     $.notifyUserOfChange(oldPath, newPath);

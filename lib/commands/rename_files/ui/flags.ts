@@ -5,7 +5,7 @@
  * @see module:commands/rename_files/mod
  */
 
-import type { CLITypes } from "../deps.ts";
+import type { Types as CLITypes } from "#cli";
 import type * as Types from "../types.ts";
 
 export function addRenameFilesCommand(
@@ -38,7 +38,7 @@ export function addRenameFilesCommand(
     )
     .option(
       "--verbose",
-      "List all files where IDs were injected",
+      "List all paths that changed along with each new value",
     )
     .example('rename.files --recursive ./zettelkasten "{id}-{title}.md"')
     .example(

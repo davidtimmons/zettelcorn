@@ -5,7 +5,7 @@
  * @see module:commands/inject_title/mod
  */
 
-import type { CLITypes } from "../deps.ts";
+import type { Types as CLITypes } from "#cli";
 import type * as Types from "../types.ts";
 
 export function addInjectTitleCommand(
@@ -38,7 +38,7 @@ export function addInjectTitleCommand(
     )
     .option(
       "--verbose",
-      "List all files where IDs were injected",
+      "List all files where titles were injected",
     )
     .example("inject.title --recursive ./zettelkasten")
     .action(

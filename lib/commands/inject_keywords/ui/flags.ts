@@ -5,7 +5,7 @@
  * @see module:commands/inject_keywords/mod
  */
 
-import type { CLITypes } from "../deps.ts";
+import type { Types as CLITypes } from "#cli";
 import type * as Types from "../types.ts";
 
 export function addInjectKeywordsCommand(
@@ -46,7 +46,7 @@ export function addInjectKeywordsCommand(
     )
     .option(
       "--verbose",
-      "List all files where IDs were injected",
+      "List all files where keywords were injected",
     )
     .example("inject.keywords --recursive ./zettelkasten")
     .example("inject.keywords --heuristic --recursive --verbose ./zettelkasten")
