@@ -3,8 +3,8 @@
 CLI utilities for managing your Zettelkasten knowledge base.
 
 - [x] Compatible with Linux
+- [x] Compatible with macOS
 - [x] Compatible with Windows
-- [ ] Not tested with macOS but [_should_ work](https://github.com/davidtimmons/zettelcorn/issues/1)
 
 ![Zettelcorn](./media/promo.png)
 
