@@ -5,7 +5,7 @@
  * @see module:commands/init/mod
  */
 
-import type { CLITypes } from "../deps.ts";
+import type { Types as CLITypes } from "#cli";
 import type * as Types from "../types.ts";
 
 export function addInitCommand(
@@ -40,7 +40,7 @@ export function addInitCommand(
         options: Types.TInitOptions,
       ): Promise<void> => {
         await init({
-          directory: directory || Deno.cwd(),
+          directory: directory || process.cwd(),
           force: Boolean(options.force),
           markdown: false,
           recursive: false,

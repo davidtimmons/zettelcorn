@@ -5,7 +5,7 @@
  * @see module:commands/mod
  */
 
-import type { TExitCodes, TStatusCodes } from "./types_enums.ts";
+import type { TStatusCodes } from "./types_enums.ts";
 
 export interface TCommandModule {
   run: TCommand;

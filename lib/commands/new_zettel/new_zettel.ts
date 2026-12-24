@@ -6,10 +6,19 @@
  * @see module:commands/new_zettel/mod
  */
 
+import * as FS from "node:fs";
+import * as Path from "node:path";
+import * as ConfigFiles from "#config-files";
+import * as $ from "#utilities";
 import { TExitCodes, TStatusCodes } from "../mod.ts";
-import { ConfigFiles, Path, Utilities as $ } from "./deps.ts";
 import type * as Types from "./types.ts";
 import * as Status from "./ui/status.ts";
+
+/// TYPES ///
+
+type TTemplateRenderer = (data: Record<string, unknown>) => string;
+
+/// LOGIC ///
 
 const { MetaData, ZcConfig, Zettel } = ConfigFiles;
 
@@ -20,7 +29,7 @@ export async function run(
   await _preflightCheck(options);
 
   // Get selected zettel template, then confirm it should be written.
-  const zettelDir = Deno.realPathSync(options.directory);
+  const zettelDir = FS.realpathSync(options.directory);
   const [fileName, fileData, isLocal] = await _getZettelTemplate(options);
 
   const defaultExtIndex = fileName.indexOf(Zettel.fileExt);
@@ -41,7 +50,7 @@ export async function run(
 
     const changeRejected = userResponse.match(/[yY]/) === null;
     if (changeRejected) {
-      Deno.exit();
+      process.exit(0);
     }
   }
 
@@ -59,10 +68,10 @@ export async function run(
   } catch (error) {
     Status.notifyUserOfExit({
       ...options,
-      error,
+      error: $.toError(error),
       exitCode: TExitCodes.WRITE_ERROR,
     });
-    Deno.exit();
+    process.exit(1);
   }
 
   // Report all files written to orient the user as to what was added to their drive.
@@ -84,7 +93,7 @@ async function _preflightCheck(options: Types.TNewZettelRunOptions) {
       ...options,
       exitCode: TExitCodes.INVALID_NUMBER,
     });
-    Deno.exit();
+    process.exit(1);
   }
 
   const directoryExists = await $.doesFileOrDirectoryExist(options.directory);
@@ -93,7 +102,7 @@ async function _preflightCheck(options: Types.TNewZettelRunOptions) {
       ...options,
       exitCode: TExitCodes.NO_DIRECTORY_FOUND,
     });
-    Deno.exit();
+    process.exit(1);
   }
 }
 
@@ -130,7 +139,7 @@ async function _getZettelTemplate(
         ...options,
         exitCode: TExitCodes.NO_FILE_FOUND,
       });
-      Deno.exit();
+      process.exit(1);
     }
 
     // Then, get the selected template.
@@ -145,7 +154,7 @@ async function _getZettelTemplate(
         ...options,
         exitCode: TExitCodes.NO_FILE_FOUND,
       });
-      Deno.exit();
+      process.exit(1);
     }
 
     fileName = templateName;
@@ -162,8 +171,8 @@ async function _getZettelTemplate(
 function _writeZettelFiles(
   options: Types.TNewZettelRunOptions,
   writePath: string,
-  createFileName: Function,
-  createFileData: Function,
+  createFileName: TTemplateRenderer,
+  createFileData: TTemplateRenderer,
 ): string[] {
   const writeResults: string[] = [];
 
@@ -176,7 +185,7 @@ function _writeZettelFiles(
     date.setSeconds(i + date.getSeconds());
 
     const tokenValues = Object.values(ConfigFiles.MetaData.tokens)
-      .reduce((accum, tokenData) => {
+      .reduce<Record<string, unknown>>((accum, tokenData) => {
         let tokenValue;
         switch (tokenData.id) {
           case "id":
@@ -195,7 +204,7 @@ function _writeZettelFiles(
     const newFileName = createFileName(tokenValues);
     const newFilePath = Path.join(writePath, newFileName);
     const newFileData = createFileData(tokenValues);
-    Deno.writeTextFileSync(newFilePath, newFileData);
+    FS.writeFileSync(newFilePath, newFileData, "utf8");
     writeResults.push(newFileName);
   }
   return writeResults;

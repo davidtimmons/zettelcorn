@@ -5,6 +5,6 @@
 
 export { default } from "./new_zettel.ts";
 export * as NewZettel from "./new_zettel.ts";
-export * as Types from "./types.ts";
+export type * as Types from "./types.ts";
 export * as Flags from "./ui/flags.ts";
 export * as Status from "./ui/status.ts";

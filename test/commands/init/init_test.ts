@@ -1,6 +1,9 @@
-import { Asserts, ConfigFiles, Path, Utilities as $ } from "DepsTest";
-import { Init } from "CommandInit";
-const { assertEquals } = Asserts;
+import { describe, expect, test } from "bun:test";
+import * as FS from "node:fs";
+import * as Path from "node:path";
+import { Init } from "#command-init";
+import * as ConfigFiles from "#config-files";
+import * as $ from "#utilities";
 
 const MENU_OPTIONS = Object.freeze({
   directory: "",
@@ -12,76 +15,73 @@ const MENU_OPTIONS = Object.freeze({
 });
 
 function runBefore(): string {
-  const basePath = Deno.realPathSync("./test/test_data/write");
-  return Deno.makeTempDirSync({
-    dir: basePath,
-    prefix: "InitTest_run()_",
-  });
+  const basePath = FS.realpathSync("./test/test_data/write");
+  return FS.mkdtempSync(Path.join(basePath, "InitTest_run()_"));
 }
 
 async function runAfter(dir: string) {
   await $.removeDirectory(dir);
 }
 
-Deno.test({ name: "suite :: COMMANDS/INIT/INIT", ignore: true, fn() {} });
+describe("suite :: COMMANDS/INIT/INIT", () => {
+  test("run() should copy configuration files to a .zettelcorn directory", async () => {
+    // setup
+    const writePath = runBefore();
+    const configDirectory = Path.join(writePath, ".zettelcorn");
 
-Deno.test("run() should copy configuration files to a .zettelcorn directory", async () => {
-  // setup
-  const writePath = runBefore();
-  const configDirectory = Path.join(writePath, ".zettelcorn");
+    // test
+    const goalPaths = [
+      configDirectory,
+      Path.join(configDirectory, ConfigFiles.Zettel.fileName),
+      Path.join(configDirectory, ConfigFiles.ZcConfig.fileName),
+    ];
 
-  // test
-  const goalPaths = [
-    configDirectory,
-    Path.join(configDirectory, ConfigFiles.Zettel.fileName),
-    Path.join(configDirectory, ConfigFiles.ZcConfig.fileName),
-  ];
-
-  await Init.run({
-    ...MENU_OPTIONS,
-    directory: writePath,
-  });
-
-  goalPaths.forEach(async (path) => {
-    const actual = await $.doesFileOrDirectoryExist(path);
-    assertEquals(actual, true);
-  });
-
-  // cleanup
-  await runAfter(writePath);
-});
-
-Deno.test("run() should overwrite existing configuration files in a .zettelcorn directory", async () => {
-  // setup
-  const writePath = runBefore();
-  const configDirectory = Path.join(writePath, ".zettelcorn");
-
-  const falsePath = Path.join(configDirectory, "hello-world.md");
-  Deno.mkdirSync(configDirectory);
-  Deno.writeTextFileSync(falsePath, "hello world");
-
-  // test
-  const goalPaths = [
-    configDirectory,
-    Path.join(configDirectory, ConfigFiles.Zettel.fileName),
-  ];
-
-  for (let i = 0, len = 3; i < len; i++) {
     await Init.run({
       ...MENU_OPTIONS,
       directory: writePath,
-      force: true,
     });
-  }
 
-  goalPaths.forEach(async (path) => {
-    const actual = await $.doesFileOrDirectoryExist(path);
-    assertEquals(actual, true);
+    for (const goalPath of goalPaths) {
+      const actual = await $.doesFileOrDirectoryExist(goalPath);
+      expect(actual).toEqual(true);
+    }
+
+    // cleanup
+    await runAfter(writePath);
   });
 
-  const falsePathExists = await $.doesFileOrDirectoryExist(falsePath);
-  assertEquals(falsePathExists, false);
+  test("run() should overwrite existing configuration files in a .zettelcorn directory", async () => {
+    // setup
+    const writePath = runBefore();
+    const configDirectory = Path.join(writePath, ".zettelcorn");
 
-  // cleanup
-  await runAfter(writePath);
+    const falsePath = Path.join(configDirectory, "hello-world.md");
+    FS.mkdirSync(configDirectory);
+    FS.writeFileSync(falsePath, "hello world", "utf8");
+
+    // test
+    const goalPaths = [
+      configDirectory,
+      Path.join(configDirectory, ConfigFiles.Zettel.fileName),
+    ];
+
+    for (let i = 0, len = 3; i < len; i++) {
+      await Init.run({
+        ...MENU_OPTIONS,
+        directory: writePath,
+        force: true,
+      });
+    }
+
+    for (const goalPath of goalPaths) {
+      const actual = await $.doesFileOrDirectoryExist(goalPath);
+      expect(actual).toEqual(true);
+    }
+
+    const falsePathExists = await $.doesFileOrDirectoryExist(falsePath);
+    expect(falsePathExists).toEqual(false);
+
+    // cleanup
+    await runAfter(writePath);
+  });
 });

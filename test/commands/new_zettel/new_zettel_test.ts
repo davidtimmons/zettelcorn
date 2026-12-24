@@ -1,7 +1,8 @@
-import { Asserts, Utilities as $ } from "DepsTest";
-import { NewZettel } from "CommandNewZettel";
-const { assertEquals } = Asserts;
-const assert: any = Asserts.assert;
+import { describe, expect, test } from "bun:test";
+import * as FS from "node:fs";
+import * as Path from "node:path";
+import { NewZettel } from "#command-new-zettel";
+import * as $ from "#utilities";
 
 const MENU_OPTIONS = Object.freeze({
   default: false,
@@ -17,86 +18,81 @@ const MENU_OPTIONS = Object.freeze({
 });
 
 function runBefore(): string {
-  const basePath = Deno.realPathSync("./test/test_data/write");
-  return Deno.makeTempDirSync({
-    dir: basePath,
-    prefix: "NewZettelTest_run()_",
-  });
+  const basePath = FS.realpathSync("./test/test_data/write");
+  return FS.mkdtempSync(Path.join(basePath, "NewZettelTest_run()_"));
 }
 
 async function runAfter(dir: string) {
   await $.removeDirectory(dir);
 }
 
-Deno.test(
-  { name: "suite :: COMMANDS/NEW_ZETTEL/NEW_ZETTEL", ignore: true, fn() {} },
-);
+describe("suite :: COMMANDS/NEW_ZETTEL/NEW_ZETTEL", () => {
+  test("_getZettelTemplate() should get the correct zettel template", async () => {
+    const [fileName01, fileData01, isLocal01] = await NewZettel.__private__
+      ._getZettelTemplate(MENU_OPTIONS);
 
-Deno.test("_getZettelTemplate() should get the correct zettel template", async () => {
-  const [fileName01, fileData01, isLocal01] = await NewZettel.__private__
-    ._getZettelTemplate(MENU_OPTIONS);
+    expect(fileName01).toEqual("{id}.md.zettel");
+    expect(fileData01.length).toBeGreaterThan(0);
+    expect(isLocal01).toEqual(true);
 
-  assertEquals(fileName01, "{id}.md.zettel");
-  assert(fileData01.length > 0);
-  assertEquals(isLocal01, true);
+    const [fileName02, fileData02, isLocal02] = await NewZettel
+      .__private__._getZettelTemplate({
+        ...MENU_OPTIONS,
+        default: false,
+        template: "alt",
+      });
 
-  const [fileName02, fileData02, isLocal02] = await NewZettel
-    .__private__._getZettelTemplate({
+    expect(fileName02).toEqual("{id}-alt.md.alt.zettel");
+    expect(fileData02.length).toBeGreaterThan(0);
+    expect(isLocal02).toEqual(true);
+  });
+
+  test("run() should write new zettel files to a directory", async () => {
+    // setup
+    const writePath = runBefore();
+
+    // test
+    const start = new Set(FS.readdirSync(writePath, { withFileTypes: true }));
+    expect(start.size).toEqual(0);
+
+    await NewZettel.run({
       ...MENU_OPTIONS,
-      default: false,
+      default: true,
+      directory: writePath,
+      total: 3,
+    });
+
+    const finish = new Set(FS.readdirSync(writePath, { withFileTypes: true }));
+    expect(finish.size).toEqual(3);
+    finish.forEach((file) => {
+      expect(file.isFile()).toEqual(true);
+    });
+
+    // cleanup
+    await runAfter(writePath);
+  });
+
+  test("run() should write a new zettel file based on a selected template", async () => {
+    // setup
+    const writePath = runBefore();
+
+    // test
+    const start = new Set(FS.readdirSync(writePath, { withFileTypes: true }));
+    expect(start.size).toEqual(0);
+
+    await NewZettel.run({
+      ...MENU_OPTIONS,
+      directory: writePath,
       template: "alt",
     });
 
-  assertEquals(fileName02, "{id}-alt.md.alt.zettel");
-  assert(fileData02.length > 0);
-  assertEquals(isLocal02, true);
-});
+    const finish = new Set(FS.readdirSync(writePath, { withFileTypes: true }));
+    expect(finish.size).toEqual(1);
+    finish.forEach((file) => {
+      expect(file.isFile()).toEqual(true);
+    });
 
-Deno.test("run() should write new zettel files to a directory", async () => {
-  // setup
-  const writePath = runBefore();
-
-  // test
-  const start = new Set(Deno.readDirSync(writePath));
-  assertEquals(start.size, 0);
-
-  await NewZettel.run({
-    ...MENU_OPTIONS,
-    default: true,
-    directory: writePath,
-    total: 3,
+    // cleanup
+    await runAfter(writePath);
   });
-
-  const finish = new Set(Deno.readDirSync(writePath));
-  assertEquals(finish.size, 3);
-  finish.forEach((file) => {
-    assert(file.isFile);
-  });
-
-  // cleanup
-  await runAfter(writePath);
-});
-
-Deno.test("run() should write a new zettel file based on a selected template", async () => {
-  // setup
-  const writePath = runBefore();
-
-  // test
-  const start = new Set(Deno.readDirSync(writePath));
-  assertEquals(start.size, 0);
-
-  await NewZettel.run({
-    ...MENU_OPTIONS,
-    directory: writePath,
-    template: "alt",
-  });
-
-  const finish = new Set(Deno.readDirSync(writePath));
-  assertEquals(finish.size, 1);
-  finish.forEach((file) => {
-    assert(file.isFile);
-  });
-
-  // cleanup
-  await runAfter(writePath);
 });

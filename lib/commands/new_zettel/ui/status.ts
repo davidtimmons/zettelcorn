@@ -5,8 +5,9 @@
  * @see module:commands/new_zettel/mod
  */
 
+import Colors from "picocolors";
+import * as $ from "#utilities";
 import { TExitCodes } from "../../mod.ts";
-import { Colors, Utilities as $ } from "../deps.ts";
 import type { TNewZettelRunOptions } from "../types.ts";
 
 /// TYPES ///

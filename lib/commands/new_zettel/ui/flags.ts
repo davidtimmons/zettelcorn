@@ -5,7 +5,7 @@
  * @see module:commands/new_zettel/mod
  */
 
-import type { CLITypes } from "../deps.ts";
+import type { Types as CLITypes } from "#cli";
 import type * as Types from "../types.ts";
 
 export function addNewZettelCommand(

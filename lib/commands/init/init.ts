@@ -6,8 +6,11 @@
  * @see module:commands/init/mod
  */
 
+import * as FS from "node:fs";
+import * as Path from "node:path";
+import * as ConfigFiles from "#config-files";
+import * as $ from "#utilities";
 import { TExitCodes, TStatusCodes } from "../mod.ts";
-import { ConfigFiles, Path, Utilities as $ } from "./deps.ts";
 import type * as Types from "./types.ts";
 import * as Status from "./ui/status.ts";
 
@@ -19,7 +22,7 @@ export async function run(
   // Verify CLI input before writing any data.
   await _preflightCheck(options);
 
-  const basePath = Deno.realPathSync(options.directory);
+  const basePath = FS.realpathSync(options.directory);
   const writePath = Path.join(basePath, MetaData.localDirectory);
 
   // Add .zettelcorn configuration files to be copied here:
@@ -34,12 +37,12 @@ export async function run(
   } catch (error) {
     Status.notifyUserOfExit({
       ...options,
-      error,
+      error: $.toError(error),
       exitCode: TExitCodes.WRITE_ERROR,
       configDirectory: MetaData.localDirectory,
     });
     await _undoWriteConfigFiles(writePath, options.silent);
-    Deno.exit();
+    process.exit(1);
   }
 
   // Report all files written to orient the user as to what was added to their drive.
@@ -68,12 +71,12 @@ async function _preflightCheck(options: Types.TInitRunOptions) {
       exitCode: TExitCodes.NO_DIRECTORY_FOUND,
       configDirectory: MetaData.localDirectory,
     });
-    Deno.exit();
+    process.exit(1);
   }
 
   // Rather than fail on individual files, fail if the directory exists and offer a flag to
   // overwrite files. This makes updating configuration easier for new CLI versions.
-  const basePath = Deno.realPathSync(options.directory);
+  const basePath = FS.realpathSync(options.directory);
   const writePath = Path.join(basePath, MetaData.localDirectory);
   const configDirExists = await $.doesFileOrDirectoryExist(writePath);
   if (!options.force && configDirExists) {
@@ -82,7 +85,7 @@ async function _preflightCheck(options: Types.TInitRunOptions) {
       exitCode: TExitCodes.INVALID_DIRECTORY,
       configDirectory: MetaData.localDirectory,
     });
-    Deno.exit();
+    process.exit(1);
   }
 }
 
@@ -94,10 +97,10 @@ async function _writeConfigFiles(
   if (options.force) {
     await $.removeDirectory(writePath);
   }
-  Deno.mkdirSync(writePath);
+  FS.mkdirSync(writePath);
   return Promise.all(configFiles.map((configFile) => {
     const [filePath, fileData] = configFile;
-    return Deno.writeTextFile(filePath, fileData);
+    return FS.promises.writeFile(filePath, fileData, "utf8");
   }));
 }
 

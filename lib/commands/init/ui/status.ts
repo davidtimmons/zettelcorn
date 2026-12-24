@@ -5,8 +5,10 @@
  * @see module:commands/init/mod
  */
 
+import * as Path from "node:path";
+import Colors from "picocolors";
+import * as $ from "#utilities";
 import { TExitCodes } from "../../mod.ts";
-import { Colors, Path, Utilities as $ } from "../deps.ts";
 import type { TInitRunOptions } from "../types.ts";
 
 /// TYPES ///
