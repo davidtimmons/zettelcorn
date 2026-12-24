@@ -1,6 +1,6 @@
 {
   "name": "zettelcorn",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "description": "CLI utilities for managing your Zettelkasten knowledge base.",
   "license": "MIT",
   "type": "module",
