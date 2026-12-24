@@ -1,7 +1,5 @@
-// import { ConfigFiles } from "ConfigFiles";
+import { describe, test } from "bun:test";
 
-Deno.test({
-  name: "suite :: CONFIG_FILES/META_DATA",
-  ignore: true,
-  fn() {},
+describe("suite :: CONFIG_FILES/META_DATA", () => {
+  test.todo("MetaData should expose configuration defaults");
 });

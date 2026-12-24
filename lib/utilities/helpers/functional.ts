@@ -6,9 +6,15 @@
  * @see module:utilities/mod
  */
 
+/// TYPES ///
+
+type TAnyFunction = (...args: any[]) => any;
+
+/// LOGIC ///
+
 export function composeFunctions(arg?: any) {
   let _arg = arg;
-  let _composition = (x: any) => x;
+  let _composition: TAnyFunction = (x: any) => x;
 
   return {
     get compose() {
@@ -23,14 +29,14 @@ export function composeFunctions(arg?: any) {
       }
     },
 
-    apply(fn: Function) {
+    apply(fn: TAnyFunction) {
       const baseFn = _composition;
       _composition = (x: any) => fn(baseFn(x));
       if (arg !== undefined) _arg = fn(_arg);
       return this;
     },
 
-    applyIf(condition: boolean, fn: Function) {
+    applyIf(condition: boolean, fn: TAnyFunction) {
       const baseFn = _composition;
       if (condition) {
         _composition = (x: any) => fn(baseFn(x));
@@ -47,9 +53,9 @@ export function identity(x: unknown): unknown {
 
 export function doIf(
   condition: boolean,
-  right: Function,
-  left: Function,
-): Function {
+  right: TAnyFunction,
+  left: TAnyFunction,
+): TAnyFunction {
   if (condition) {
     return right;
   } else {
@@ -57,7 +63,7 @@ export function doIf(
   }
 }
 
-export function doOnlyIf(condition: boolean, right: Function): Function {
+export function doOnlyIf(condition: boolean, right: TAnyFunction): TAnyFunction {
   if (condition) {
     return right;
   } else {

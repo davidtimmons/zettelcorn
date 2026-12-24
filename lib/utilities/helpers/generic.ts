@@ -90,3 +90,10 @@ export function findFirstExample<T>(
   } while (i < len && isEmpty(firstExample));
   return firstExample;
 }
+
+/**
+ * Normalize an unknown thrown value into an Error instance.
+ */
+export function toError(value: unknown): Error {
+  return value instanceof Error ? value : new Error(String(value));
+}

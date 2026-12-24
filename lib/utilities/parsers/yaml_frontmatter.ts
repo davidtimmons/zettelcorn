@@ -6,7 +6,7 @@
  * @see module:utilities/mod
  */
 
-import { FS, JSYAML } from "../deps.ts";
+import * as JSYAML from "js-yaml";
 import * as UI$ from "../ui/mod.ts";
 
 /// TYPES ///
@@ -53,8 +53,14 @@ export function extractFrontmatter(fileContent: string): string {
 }
 
 export function parseYAML(rawYAML: string): TYAML {
-  const parsed = JSYAML.load(rawYAML) || {};
-  return parsed;
+  if (rawYAML.trim().length === 0) return {};
+
+  const parsed = JSYAML.load(rawYAML);
+  if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+    return parsed as TYAML;
+  }
+
+  return {};
 }
 
 export function convertYAMLtoFrontmatter(yaml: TYAML): string {
@@ -77,7 +83,7 @@ export function removeFrontmatter(fileContent: string): string {
   if (!hasFrontmatter(fileContent, idx01, idx02)) {
     return fileContent;
   } else {
-    return fileContent.substring(idx02 + 3).trimLeft();
+    return fileContent.substring(idx02 + 3).trimStart();
   }
 }
 
@@ -89,5 +95,5 @@ export function prependFrontmatter(fileContent: string, yaml: TYAML): string {
     shavedFile,
   ].join("\n");
 
-  return FS.format(newFile, UI$.EOL);
+  return UI$.formatWithEOL(newFile);
 }

@@ -6,8 +6,9 @@
  * @see module:utilities/mod
  */
 
-import { UIUtilities as UI$ } from "../mod.ts";
-import { doesFileOrDirectoryExist, TReadResult } from "./read.ts";
+import * as FS from "node:fs";
+import { HelpersUtilities as H$, UIUtilities as UI$ } from "../mod.ts";
+import { doesFileOrDirectoryExist, type TReadResult } from "./read.ts";
 
 /// TYPES ///
 
@@ -93,10 +94,18 @@ export async function writeQueuedFiles<T>(
   return { status: TWriteStatusCodes.OK };
 }
 
+export async function writeExistingTextFile(
+  filePath: string,
+  content: string,
+): Promise<void> {
+  await FS.promises.lstat(filePath);
+  await FS.promises.writeFile(filePath, content, "utf8");
+}
+
 export async function removeDirectory(dirPath: string) {
   const doesExist = await doesFileOrDirectoryExist(dirPath);
   if (doesExist) {
-    await Deno.remove(dirPath, { recursive: true });
+    await FS.promises.rm(dirPath, { recursive: true, force: true });
     return true;
   } else {
     return false;
@@ -117,10 +126,10 @@ async function _writeQueuedFileBatch<T>(
     .then(() => {
       return { status: TWriteStatusCodes.OK };
     })
-    .catch((error) => {
+    .catch((error: unknown) => {
       return {
         status: TWriteStatusCodes.WRITE_ERROR,
-        error,
+        error: H$.toError(error),
       };
     });
 }

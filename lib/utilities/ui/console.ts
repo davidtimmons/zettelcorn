@@ -6,7 +6,9 @@
  * @see module:utilities/mod
  */
 
-import { Colors, FS, IO } from "../deps.ts";
+import * as OS from "node:os";
+import * as Readline from "node:readline/promises";
+import Colors from "picocolors";
 
 /// TYPES ///
 
@@ -26,7 +28,7 @@ interface TLogOptions {
 
 /// LOGIC ///
 
-export const EOL = Deno.build.os === "windows" ? FS.EOL.CRLF : FS.EOL.LF;
+export { EOL } from "node:os";
 
 export function formatWithEOL(
   message: string | any[],
@@ -34,9 +36,9 @@ export function formatWithEOL(
 ): string {
   let formatted = "";
   if (Array.isArray(message)) {
-    formatted = FS.format(message.join("\n"), EOL);
+    formatted = _formatEOL(message.join("\n"), OS.EOL);
   } else {
-    formatted = FS.format(message, EOL);
+    formatted = _formatEOL(message, OS.EOL);
   }
   if (print) console.log(formatted);
   return formatted;
@@ -57,11 +59,17 @@ export function notifyUserOfChange(
 
 export async function promptUser(text: string): Promise<string> {
   notifyUser(text);
-  // Listen to stdin for a new line
-  for await (const line of IO.readLines(Deno.stdin)) {
-    return line;
+
+  const rl = Readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+
+  try {
+    return await rl.question("");
+  } finally {
+    rl.close();
   }
-  return "";
 }
 
 export function maybeNotifyUser(
@@ -86,20 +94,24 @@ export function notifyUser(value: any, options?: TLogOptions) {
   formatWithEOL(message, true);
 }
 
-function _paint(style?: TUIStyles): Function {
+function _formatEOL(content: string, eol: string): string {
+  return content.replace(/\r?\n/g, eol);
+}
+
+function _paint(style?: TUIStyles): (text: string) => string {
   switch (style) {
     case TUIStyles.BOLD:
-      return (x: any) => Colors.bold(x);
+      return (x: string) => Colors.bold(x);
     case TUIStyles.CYAN:
-      return (x: any) => Colors.cyan(x);
+      return (x: string) => Colors.cyan(x);
     case TUIStyles.GREEN:
-      return (x: any) => Colors.green(x);
+      return (x: string) => Colors.green(x);
     case TUIStyles.RED:
-      return (x: any) => Colors.red(x);
+      return (x: string) => Colors.red(x);
     case TUIStyles.YELLOW:
-      return (x: any) => Colors.yellow(x);
+      return (x: string) => Colors.yellow(x);
     default:
-      return (x: any) => x;
+      return (x: string) => x;
   }
 }
 

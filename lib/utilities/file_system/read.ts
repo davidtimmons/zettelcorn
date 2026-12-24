@@ -6,7 +6,9 @@
  * @see module:utilities/mod
  */
 
-import { FS, MetaData, Path } from "../deps.ts";
+import * as FS from "node:fs";
+import * as Path from "node:path";
+import { MetaData } from "#config-files";
 import { HelpersUtilities as H$, ParsersUtilities as P$ } from "../mod.ts";
 
 /// TYPES ///
@@ -48,6 +50,12 @@ interface TTransformYAML {
   (options: TTransformOptions): { [key: string]: any };
 }
 
+interface TWalkEntry {
+  readonly path: string;
+  readonly name: string;
+  readonly isDirectory: boolean;
+}
+
 type TFileName = string;
 type TFileData = string;
 type TConfigFile = [TFileName, TFileData] | [];
@@ -59,7 +67,7 @@ export async function buildFileQueue(
 ): Promise<TReadResult[]> {
   // TODO: Use a generator to avoid walking all files until user confirms intent.
   // TODO: Explore using byte arrays to work with textual file content.
-  const walkDirectory: string = Deno.realPathSync(options.directory);
+  const rootDirectory: string = FS.realpathSync(options.directory);
   const walkResults: TReadResult[] = [];
 
   const metaTransformation: TTransform = options.metaTransformation ||
@@ -67,15 +75,15 @@ export async function buildFileQueue(
   const yamlTransformation: TTransformYAML = options.yamlTransformation ||
     (({ fileYAML }) => fileYAML);
 
-  for await (const entity of FS.walk(walkDirectory)) {
-    const { path, name, isDirectory } = entity;
-    const extension = Path.extname(path);
+  for await (const entity of _walkDirectory(rootDirectory)) {
+    const { path: entryPath, name, isDirectory } = entity;
+    const extension = Path.extname(entryPath);
 
     if (isDirectory) continue;
     if (options.requireMarkdown && extension !== ".md") continue;
 
-    const thisPath = Deno.realPathSync(path);
-    const inStartingDirectory = walkDirectory === Path.dirname(thisPath);
+    const thisPath = FS.realpathSync(entryPath);
+    const inStartingDirectory = rootDirectory === Path.dirname(thisPath);
 
     if (options.recursive || inStartingDirectory) {
       const fileContent = await readTextFile(thisPath);
@@ -87,7 +95,7 @@ export async function buildFileQueue(
         fileYAML,
         isDirectory,
         name,
-        path,
+        path: entryPath,
       };
 
       const walkResult = {
@@ -114,16 +122,18 @@ export async function buildFileQueue(
   return walkResults;
 }
 
-export async function readTextFile(path: string): Promise<string> {
-  if (path.length === 0) return "";
-  const contents = await Deno.readTextFile(path);
+export async function readTextFile(filePath: string): Promise<string> {
+  if (filePath.length === 0) return "";
+  const contents = await FS.promises.readFile(filePath, "utf8");
   return contents;
 }
 
-export async function doesFileOrDirectoryExist(path: string): Promise<boolean> {
+export async function doesFileOrDirectoryExist(
+  targetPath: string,
+): Promise<boolean> {
   let exists = true;
   try {
-    await Deno.lstat(path);
+    await FS.promises.lstat(targetPath);
   } catch (_error) {
     exists = false;
   }
@@ -134,17 +144,31 @@ export async function getLocalConfigFile(
   fileNameSubstring: string,
   localDirectory = MetaData.localDirectory,
 ): Promise<TConfigFile> {
-  const baseReadPath = Path.join(Deno.cwd(), localDirectory);
+  const baseReadPath = Path.join(process.cwd(), localDirectory);
   const configExists = await doesFileOrDirectoryExist(baseReadPath);
   if (configExists) {
-    for (const dirEntry of Deno.readDirSync(baseReadPath)) {
+    for (
+      const dirEntry of FS.readdirSync(baseReadPath, { withFileTypes: true })
+    ) {
       const name = dirEntry.name;
       const isConfigFile = name.indexOf(fileNameSubstring) >= 0;
       if (isConfigFile) {
-        const data = Deno.readTextFileSync(Path.join(baseReadPath, name));
+        const data = FS.readFileSync(Path.join(baseReadPath, name), "utf8");
         return [name, data];
       }
     }
   }
   return [];
+}
+
+async function* _walkDirectory(root: string): AsyncGenerator<TWalkEntry> {
+  const entries = await FS.promises.readdir(root, { withFileTypes: true });
+  for (const entry of entries) {
+    const entryPath = Path.join(root, entry.name);
+    const isDirectory = entry.isDirectory();
+    yield { path: entryPath, name: entry.name, isDirectory };
+    if (isDirectory) {
+      yield* _walkDirectory(entryPath);
+    }
+  }
 }

@@ -5,14 +5,14 @@
  * @see module:config_files/mod
  */
 
-import { Utilities as $ } from "./deps.ts";
+import * as $ from "#utilities";
 
 /// TYPES ///
 
 interface TTokens {
   [token: string]: {
     id: string;
-    create: Function;
+    create: (date?: Date) => string | number;
   };
 }
 

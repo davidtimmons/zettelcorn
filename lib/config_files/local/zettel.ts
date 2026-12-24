@@ -5,7 +5,7 @@
  * @see module:config_files/mod
  */
 
-import { Utilities as $ } from "../deps.ts";
+import * as $ from "#utilities";
 
 export const fileName = "{id}.md.zettel";
 export const fileExt = ".zettel";
@@ -25,4 +25,4 @@ Links:
 
 ---
 References:
-`.trimLeft());
+`.trimStart());

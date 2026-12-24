@@ -51,17 +51,19 @@ export function extractTokens(tokenList: TTokenList, data: string): TTokenList {
  * // returns function(data) { return `this-${data.id}.md` }
  * generateGetterFromTokenExp("this-{id}.md")
  */
-export function generateGetterFromTokenExp(pattern: string): Function {
+export function generateGetterFromTokenExp(
+  pattern: string,
+): (data: Record<string, unknown>) => string {
   /**
    * Creates a dynamic YAML object getter function based on user arguments to the CLI.
    * @function
    * @param {object} data - YAML frontmatter parsed into a JavaScript object.
    * @return {string} - Template string that references keys in the data object.
    */
-  const populateTokenExp = Function(
+  const populateTokenExp = new Function(
     "data",
     "return " + generateTemplateStrFromTokenExp("data", pattern),
-  );
+  ) as (data: Record<string, unknown>) => string;
 
   return populateTokenExp;
 }

@@ -1,111 +1,105 @@
-import { Asserts } from "DepsTest";
-import { HelpersUtilities as H$ } from "Utilities";
-const { assertEquals, assertThrows } = Asserts;
-const assert: any = Asserts.assert;
+import { describe, expect, test } from "bun:test";
+import { HelpersUtilities as H$ } from "#utilities";
 
-Deno.test({
-  name: "suite :: UTILITIES/HELPERS/FUNCTIONAL",
-  ignore: true,
-  fn() {},
-});
+describe("suite :: UTILITIES/HELPERS/FUNCTIONAL", () => {
+  test("composeFunctions() should compose functions", () => {
+    const addOne = (x: number) => x + 1;
 
-Deno.test("composeFunctions() should compose functions", () => {
-  const addOne = (x: number) => x + 1;
+    const actual01 = H$.composeFunctions()
+      .apply(addOne)
+      .apply(addOne)
+      .applyIf(true, addOne)
+      .applyIf(false, addOne);
 
-  let actual01 = H$.composeFunctions()
-    .apply(addOne)
-    .apply(addOne)
-    .applyIf(true, addOne)
-    .applyIf(false, addOne);
+    expect(() => actual01.result).toThrow();
+    expect(actual01.compose(0)).toEqual(3);
 
-  assertThrows(() => actual01.result);
-  assertEquals(actual01.compose(0), 3);
+    const actual02 = H$.composeFunctions(0)
+      .apply(addOne)
+      .apply(addOne)
+      .applyIf(true, addOne)
+      .applyIf(false, addOne);
 
-  let actual02 = H$.composeFunctions(0)
-    .apply(addOne)
-    .apply(addOne)
-    .applyIf(true, addOne)
-    .applyIf(false, addOne);
-
-  assertEquals(actual02.result, 3);
-  assertEquals(actual02.compose(0), 3);
-});
-
-Deno.test("composeFunctions() should not calculate the result if there was no argument", () => {
-  const getValue = (obj: any) => obj.key1.key2;
-
-  let actual = H$.composeFunctions()
-    .apply(getValue)
-    .apply(getValue)
-    .compose;
-
-  assert(typeof actual, "function");
-});
-
-Deno.test("identity() should return the argument identity", () => {
-  assert(H$.identity("hello"), "hello");
-});
-
-Deno.test("doIf() should return either function depending on the condition", () => {
-  const mayPass = (x: number) => {
-    assertEquals(x, 42);
-  };
-  const willPass = () => {
-    assert(true);
-  };
-  const willFail = () => {
-    assert(false);
-  };
-
-  H$.doIf(true, willPass, willFail)();
-  H$.doIf(false, willFail, willPass)();
-  H$.doIf(true, mayPass, willFail)(42);
-});
-
-Deno.test("doOnlyIf() should return a single function depending on the condition", () => {
-  const mayPass = (x: number) => {
-    assertEquals(x, 42);
-  };
-  const willPass = () => {
-    assert(true);
-  };
-  const willFail = () => {
-    assert(false);
-  };
-
-  H$.doOnlyIf(true, willPass)();
-  H$.doOnlyIf(false, willFail)();
-  H$.doOnlyIf(true, mayPass)(42);
-});
-
-Deno.test("isObjectLiteral() should check if the argument is an object", () => {
-  [
-    [{}, true, "object literal"],
-    [[], false, "array"],
-    [null, false, "null"],
-    [5, false, "number"],
-    ["peach", false, "string"],
-    [true, false, "boolean"],
-    [undefined, false, "undefined"],
-  ].forEach((test) => {
-    const actual = H$.isObjectLiteral(test[0]);
-    assertEquals(actual, test[1], test[2] as string);
+    expect(actual02.result).toEqual(3);
+    expect(actual02.compose(0)).toEqual(3);
   });
-});
 
-Deno.test("isEmpty() should check if the argument is empty", () => {
-  [
-    [null, true, "null"],
-    [undefined, true, "undefined"],
-    ["", true, "empty string"],
-    [NaN, true, "NaN"],
-    [[], true, "empty array"],
-    [{}, true, "empty object"],
-    ["peach", false, "string is not empty"],
-    [[1, 2, 3], false, "array is not empty"],
-    [{ hello: "world" }, false, "object is not empty"],
-  ].forEach((test) => {
-    const actual = H$.isEmpty(test[0]);
-    assertEquals(actual, test[1], test[2] as string);
+  test("composeFunctions() should not calculate the result if there was no argument", () => {
+    const getValue = (obj: any) => obj.key1.key2;
+
+    const actual = H$.composeFunctions()
+      .apply(getValue)
+      .apply(getValue)
+      .compose;
+
+    expect(typeof actual).toEqual("function");
+  });
+
+  test("identity() should return the argument identity", () => {
+    expect(H$.identity("hello")).toEqual("hello");
+  });
+
+  test("doIf() should return either function depending on the condition", () => {
+    const mayPass = (x: number) => {
+      expect(x).toEqual(42);
+    };
+    const willPass = () => {
+      expect(true).toBe(true);
+    };
+    const willFail = () => {
+      expect(false).toBe(true);
+    };
+
+    H$.doIf(true, willPass, willFail)();
+    H$.doIf(false, willFail, willPass)();
+    H$.doIf(true, mayPass, willFail)(42);
+  });
+
+  test("doOnlyIf() should return a single function depending on the condition", () => {
+    const mayPass = (x: number) => {
+      expect(x).toEqual(42);
+    };
+    const willPass = () => {
+      expect(true).toBe(true);
+    };
+    const willFail = () => {
+      expect(false).toBe(true);
+    };
+
+    H$.doOnlyIf(true, willPass)();
+    H$.doOnlyIf(false, willFail)();
+    H$.doOnlyIf(true, mayPass)(42);
+  });
+
+  test("isObjectLiteral() should check if the argument is an object", () => {
+    const cases: [unknown, boolean][] = [
+      [{}, true],
+      [[], false],
+      [null, false],
+      [5, false],
+      ["peach", false],
+      [true, false],
+      [undefined, false],
+    ];
+    cases.forEach(([input, expected]) => {
+      expect(H$.isObjectLiteral(input)).toEqual(expected);
+    });
+  });
+
+  test("isEmpty() should check if the argument is empty", () => {
+    const cases: [unknown, boolean][] = [
+      [null, true],
+      [undefined, true],
+      ["", true],
+      [NaN, true],
+      [[], true],
+      [{}, true],
+      ["peach", false],
+      [[1, 2, 3], false],
+      [{ hello: "world" }, false],
+    ];
+    cases.forEach(([input, expected]) => {
+      expect(H$.isEmpty(input)).toEqual(expected);
+    });
   });
 });

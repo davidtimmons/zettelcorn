@@ -5,7 +5,7 @@
  * @see module:config_files/mod
  */
 
-import { Utilities as $ } from "../deps.ts";
+import * as $ from "#utilities";
 import { fileName as ZettelFileName } from "./zettel.ts";
 
 export const fileName = "zettelcorn_config.yaml";
@@ -20,4 +20,4 @@ export const fileData = $.formatWithEOL(`
 zettel_templates:
   default: "${ZettelFileName}"            # Default file template used to create a new zettel
   # alt: "{id}.md.alt.zettel"          # Any number of alternate specialized templates may also be used
-`.trimLeft());
+`.trimStart());

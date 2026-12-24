@@ -1,77 +1,68 @@
-import { Asserts } from "DepsTest";
-import { ParsersUtilities as TE$ } from "Utilities";
-const { assertEquals } = Asserts;
+import { describe, expect, test } from "bun:test";
+import { ParsersUtilities as TE$ } from "#utilities";
 
-Deno.test({
-  name: "suite :: UTILITIES/PARSERS/TOKEN_EXPRESSION",
-  ignore: true,
-  fn() {},
-});
-
-Deno.test("hasTokenExp() should determine if a pattern contains a token", () => {
-  assertEquals(TE$.hasTokenExp(""), false);
-  assertEquals(TE$.hasTokenExp("{"), false);
-  assertEquals(TE$.hasTokenExp("}"), false);
-  assertEquals(TE$.hasTokenExp("}{"), false);
-  assertEquals(TE$.hasTokenExp("abc}def{ghi"), false);
-  assertEquals(TE$.hasTokenExp("abc}defghi"), false);
-  assertEquals(TE$.hasTokenExp("abcdef{ghi"), false);
-  assertEquals(TE$.hasTokenExp("abc{def}ghi"), true);
-});
-
-Deno.test("extractTokens() should find all tokens within a string", () => {
-  const tokenList = {
-    "{id}": { id: "id", pattern: 123 },
-    "{test}": { id: "test", pattern: 456 },
-    "{hello}": { id: "hello", pattern: "world" },
-    "{world}": { id: "world", pattern: null },
-  };
-
-  assertEquals(TE$.extractTokens(tokenList, ""), {});
-  assertEquals(TE$.extractTokens(tokenList, "{deno}"), {});
-  assertEquals(TE$.extractTokens(tokenList, "{id}"), {
-    "{id}": { id: "id", pattern: 123 },
+describe("suite :: UTILITIES/PARSERS/TOKEN_EXPRESSION", () => {
+  test("hasTokenExp() should determine if a pattern contains a token", () => {
+    expect(TE$.hasTokenExp("")).toEqual(false);
+    expect(TE$.hasTokenExp("{")).toEqual(false);
+    expect(TE$.hasTokenExp("}")).toEqual(false);
+    expect(TE$.hasTokenExp("}{")).toEqual(false);
+    expect(TE$.hasTokenExp("abc}def{ghi")).toEqual(false);
+    expect(TE$.hasTokenExp("abc}defghi")).toEqual(false);
+    expect(TE$.hasTokenExp("abcdef{ghi")).toEqual(false);
+    expect(TE$.hasTokenExp("abc{def}ghi")).toEqual(true);
   });
-  assertEquals(TE$.extractTokens(tokenList, "{hello}"), {
-    "{hello}": { id: "hello", pattern: "world" },
+
+  test("extractTokens() should find all tokens within a string", () => {
+    const tokenList = {
+      "{id}": { id: "id", pattern: 123 },
+      "{test}": { id: "test", pattern: 456 },
+      "{hello}": { id: "hello", pattern: "world" },
+      "{world}": { id: "world", pattern: null },
+    };
+
+    expect(TE$.extractTokens(tokenList, "")).toEqual({});
+    expect(TE$.extractTokens(tokenList, "{deno}")).toEqual({});
+    expect(TE$.extractTokens(tokenList, "{id}")).toEqual({
+      "{id}": { id: "id", pattern: 123 },
+    });
+    expect(TE$.extractTokens(tokenList, "{hello}")).toEqual({
+      "{hello}": { id: "hello", pattern: "world" },
+    });
+    expect(TE$.extractTokens(tokenList, " {id}\n-{test} ")).toEqual({
+      "{id}": { id: "id", pattern: 123 },
+      "{test}": { id: "test", pattern: 456 },
+    });
   });
-  assertEquals(TE$.extractTokens(tokenList, " {id}\n-{test} "), {
-    "{id}": { id: "id", pattern: 123 },
-    "{test}": { id: "test", pattern: 456 },
+
+  test("identifyBracket() should identify bracket and non-bracket characters", () => {
+    expect(TE$.identifyBracket("{")).toEqual(TE$.TTokenExpBracket.LeftBracket);
+    expect(TE$.identifyBracket("}")).toEqual(TE$.TTokenExpBracket.RightBracket);
+    expect(TE$.identifyBracket("a")).toEqual(TE$.TTokenExpBracket.Other);
+    expect(TE$.identifyBracket("")).toEqual(TE$.TTokenExpBracket.Other);
   });
-});
 
-Deno.test("identifyBracket() should identify bracket and non-bracket characters", () => {
-  assertEquals(TE$.identifyBracket("{"), TE$.TTokenExpBracket.LeftBracket);
-  assertEquals(TE$.identifyBracket("}"), TE$.TTokenExpBracket.RightBracket);
-  assertEquals(TE$.identifyBracket("a"), TE$.TTokenExpBracket.Other);
-  assertEquals(TE$.identifyBracket(""), TE$.TTokenExpBracket.Other);
-});
+  test("generateTemplateStrFromTokenExp() should generate an interpolated string", () => {
+    expect(
+      TE$.generateTemplateStrFromTokenExp("x", "{id}-{title}-words.md"),
+    ).toEqual("`${x['id']}-${x['title']}-words.md`");
 
-Deno.test("generateTemplateStrFromTokenExp() should generate an interpolated string", () => {
-  assertEquals(
-    TE$.generateTemplateStrFromTokenExp("x", "{id}-{title}-words.md"),
-    "`${x['id']}-${x['title']}-words.md`",
-  );
+    expect(
+      TE$.generateTemplateStrFromTokenExp("x", "words-{id}-{title}"),
+    ).toEqual("`words-${x['id']}-${x['title']}`");
 
-  assertEquals(
-    TE$.generateTemplateStrFromTokenExp("x", "words-{id}-{title}"),
-    "`words-${x['id']}-${x['title']}`",
-  );
+    expect(
+      TE$.generateTemplateStrFromTokenExp("x", "words-{-words.md"),
+    ).toEqual("`words--words.md`");
 
-  assertEquals(
-    TE$.generateTemplateStrFromTokenExp("x", "words-{-words.md"),
-    "`words--words.md`",
-  );
+    expect(
+      TE$.generateTemplateStrFromTokenExp("x", "words-}-words.md"),
+    ).toEqual("`words--words.md`");
+  });
 
-  assertEquals(
-    TE$.generateTemplateStrFromTokenExp("x", "words-}-words.md"),
-    "`words--words.md`",
-  );
-});
-
-Deno.test("generateGetterFromTokenExp() should generate a getter for a token expression", () => {
-  const data = { id: 123 };
-  const get = TE$.generateGetterFromTokenExp("this-{id}.md");
-  assertEquals(get(data), "this-123.md");
+  test("generateGetterFromTokenExp() should generate a getter for a token expression", () => {
+    const data = { id: 123 };
+    const get = TE$.generateGetterFromTokenExp("this-{id}.md");
+    expect(get(data)).toEqual("this-123.md");
+  });
 });

@@ -1,70 +1,70 @@
-import { Asserts, Path, Utilities as $ } from "DepsTest";
-import { ParsersUtilities as T$ } from "Utilities";
-const { assertEquals } = Asserts;
+import { describe, expect, test } from "bun:test";
+import * as FS from "node:fs";
+import * as Path from "node:path";
+import * as $ from "#utilities";
+import { ParsersUtilities as T$ } from "#utilities";
 
-Deno.test({ name: "suite :: UTILITIES/PARSERS/TAGS", ignore: true, fn() {} });
+describe("suite :: UTILITIES/PARSERS/TAGS", () => {
+  test("findHeuristicTags() should find topic tags in a document using a heuristic", () => {
+    const document = $.formatWithEOL([
+      "#topic #tag #row",
+      "Hello world!",
+      "Another #thing down here.",
+    ]);
 
-Deno.test("findHeuristicTags() should find topic tags in a document using a heuristic", () => {
-  const document = $.formatWithEOL([
-    "#topic #tag #row",
-    "Hello world!",
-    "Another #thing down here.",
-  ]);
-
-  assertEquals(T$.findHeuristicTags(document), ["#topic", "#tag", "#row"]);
-});
-
-Deno.test("findHeuristicTags() should find all topic tags if the heuristic fails", () => {
-  const document = $.formatWithEOL([
-    "#topic",
-    "Hello world!",
-    "Another #thing down here.",
-  ]);
-
-  assertEquals(T$.findHeuristicTags(document), ["#topic", "#thing"]);
-});
-
-Deno.test("findAllTags() should find all tags", () => {
-  [
-    ["", 0, []],
-    [
-      "#hello ##world #foo-bar_baz05 # something",
-      3,
-      ["#hello", "##world", "#foo-bar_baz05"],
-    ],
-  ].forEach((test) => {
-    const tags = T$.findAllTags(test[0] as string);
-    assertEquals(tags.length, test[1]);
-    assertEquals(tags, test[2]);
+    expect(T$.findHeuristicTags(document)).toEqual(["#topic", "#tag", "#row"]);
   });
-});
 
-Deno.test("removeTagDelimiters() should strip tag delimiters", () => {
-  const tagsRaw = T$.findAllTags("#hello ##world #foo-bar_baz05 # something");
-  const tags = T$.removeTagDelimiters(tagsRaw);
-  assertEquals(tags.length, 3);
-  assertEquals(tags, ["hello", "world", "foo-bar_baz05"]);
-});
+  test("findHeuristicTags() should find all topic tags if the heuristic fails", () => {
+    const document = $.formatWithEOL([
+      "#topic",
+      "Hello world!",
+      "Another #thing down here.",
+    ]);
 
-Deno.test("findKeywords() should find all keywords", () => {
-  const kw = T$.findKeywords(
-    false,
-    "#hello ##world \r\n#foo-bar_baz05 # something",
-  );
-  assertEquals(kw.length, 3);
-  assertEquals(kw, ["hello", "world", "foo-bar_baz05"]);
-});
+    expect(T$.findHeuristicTags(document)).toEqual(["#topic", "#thing"]);
+  });
 
-Deno.test("findAllTags() should exclude empty tags and those with only punctuation", () => {
-  // setup
-  const basePath = "./test/test_data/filter";
-  const filePath = Deno.realPathSync(Path.join(basePath, "test_tags.md"));
-  const testTags = T$.findAllTags(Deno.readTextFileSync(filePath));
+  test("findAllTags() should find all tags", () => {
+    const cases: [string, number, string[]][] = [
+      ["", 0, []],
+      [
+        "#hello ##world #foo-bar_baz05 # something",
+        3,
+        ["#hello", "##world", "#foo-bar_baz05"],
+      ],
+    ];
+    cases.forEach(([input, count, expected]) => {
+      const tags = T$.findAllTags(input);
+      expect(tags.length).toEqual(count);
+      expect(tags).toEqual(expected);
+    });
+  });
 
-  // test
-  assertEquals(
-    testTags,
-    [
+  test("removeTagDelimiters() should strip tag delimiters", () => {
+    const tagsRaw = T$.findAllTags("#hello ##world #foo-bar_baz05 # something");
+    const tags = T$.removeTagDelimiters(tagsRaw);
+    expect(tags.length).toEqual(3);
+    expect(tags).toEqual(["hello", "world", "foo-bar_baz05"]);
+  });
+
+  test("findKeywords() should find all keywords", () => {
+    const kw = T$.findKeywords(
+      false,
+      "#hello ##world \r\n#foo-bar_baz05 # something",
+    );
+    expect(kw.length).toEqual(3);
+    expect(kw).toEqual(["hello", "world", "foo-bar_baz05"]);
+  });
+
+  test("findAllTags() should exclude empty tags and those with only punctuation", () => {
+    // setup
+    const basePath = "./test/test_data/filter";
+    const filePath = FS.realpathSync(Path.join(basePath, "test_tags.md"));
+    const testTags = T$.findAllTags(FS.readFileSync(filePath, "utf8"));
+
+    // test
+    expect(testTags).toEqual([
       "#test",
       "#tags",
       "#a-z",
@@ -75,19 +75,19 @@ Deno.test("findAllTags() should exclude empty tags and those with only punctuati
       "#43,",
       "#44",
       "#5.",
-    ],
-  );
-});
+    ]);
+  });
 
-Deno.test("detectTagRows() should roughly detect a row of topic tags", () => {
-  // setup
-  const basePath = "./test/test_data/filter";
-  const filePath = Deno.realPathSync(Path.join(basePath, "test_tags.md"));
-  const testTagRows = T$.detectTagRows(Deno.readTextFileSync(filePath));
+  test("detectTagRows() should roughly detect a row of topic tags", () => {
+    // setup
+    const basePath = "./test/test_data/filter";
+    const filePath = FS.realpathSync(Path.join(basePath, "test_tags.md"));
+    const testTagRows = T$.detectTagRows(FS.readFileSync(filePath, "utf8"));
 
-  // test
-  assertEquals(testTagRows, [
-    "#test #tags #, #&-^$* #a-z #nü",
-    "Maybe we have another line of topic tags: #topic-foo #topic-bar",
-  ]);
+    // test
+    expect(testTagRows).toEqual([
+      "#test #tags #, #&-^$* #a-z #nü",
+      "Maybe we have another line of topic tags: #topic-foo #topic-bar",
+    ]);
+  });
 });
