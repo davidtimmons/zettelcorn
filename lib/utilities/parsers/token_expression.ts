@@ -79,13 +79,12 @@ export function generateTemplateStrFromTokenExp(
   varName: string,
   pattern: string,
 ): string {
-  const patternBuffer: string[] = pattern.split("");
   const resultBuffer: string[] = [];
   let token: string[] = [];
   let insideToken = false;
 
-  for (let i = 0; i < patternBuffer.length; i += 1) {
-    const id = identifyBracket(patternBuffer[i]);
+  for (const char of pattern) {
+    const id = identifyBracket(char);
     switch (id) {
       case TTokenExpBracket.LeftBracket:
         insideToken = true;
@@ -100,9 +99,9 @@ export function generateTemplateStrFromTokenExp(
         break;
       default:
         if (insideToken) {
-          token.push(patternBuffer[i]);
+          token.push(char);
         } else {
-          resultBuffer.push(patternBuffer[i]);
+          resultBuffer.push(char);
         }
         break;
     }

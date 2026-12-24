@@ -13,9 +13,10 @@ describe("suite :: UTILITIES/FILE_SYSTEM/READ", () => {
     expect(results.length).toEqual(1);
 
     const md = results[0];
-    expect(md.fileName).toEqual("test.md");
-    expect(md.path.length).toBeGreaterThan(0);
-    expect(md.yaml).toEqual({
+    expect(md).toBeDefined();
+    expect(md!.fileName).toEqual("test.md");
+    expect(md!.path.length).toBeGreaterThan(0);
+    expect(md!.yaml).toEqual({
       title: "My Test Data",
       id: 123,
       keywords: ["Deno", 123, true],
@@ -80,7 +81,7 @@ describe("suite :: UTILITIES/FILE_SYSTEM/READ", () => {
     });
 
     expect(results02.length).toEqual(1);
-    expect(results02[0].meta).toEqual(true);
+    expect(results02[0]?.meta).toEqual(true);
   });
 
   test("readTextFile() should read a text file at a path", async () => {

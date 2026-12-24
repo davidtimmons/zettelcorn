@@ -76,18 +76,13 @@ export function findFirstExample<T>(
   list: T[],
   test: (arg: T) => boolean,
 ): T | null {
-  if (list.length <= 0) return null;
-
   let firstExample: T | null = null;
-  let i = 0;
-  const len = list.length;
-  do {
-    const isFirstExample = test(list[i]);
-    if (isFirstExample) {
-      firstExample = list[i];
+  for (const item of list) {
+    if (test(item)) {
+      firstExample = item;
+      if (!isEmpty(firstExample)) break;
     }
-    i += 1;
-  } while (i < len && isEmpty(firstExample));
+  }
   return firstExample;
 }
 
