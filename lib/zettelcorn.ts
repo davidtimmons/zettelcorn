@@ -5,6 +5,7 @@
  */
 
 import { CLI } from "#cli";
+import Format from "#command-format";
 import Init from "#command-init";
 import InjectId from "#command-inject-id";
 import InjectKeywords from "#command-inject-keywords";
@@ -17,6 +18,7 @@ import Env from "../env.ts";
 CLI.init({
   appVersion: Env.ZETTELCORN_VERSION,
   appName: Env.ZETTELCORN_APP_NAME,
+  format: Commands(Format),
   init: Commands(Init),
   injectId: Commands(InjectId),
   injectKeywords: Commands(InjectKeywords),

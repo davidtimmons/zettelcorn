@@ -8,6 +8,7 @@
  */
 
 import { cac as CAC } from "cac";
+import { Flags as FormatFlags } from "#command-format";
 import { Flags as InitFlags } from "#command-init";
 import { Flags as InjectIdFlags } from "#command-inject-id";
 import { Flags as InjectKeywordsFlags } from "#command-inject-keywords";
@@ -19,6 +20,7 @@ import type * as T from "./types.ts";
 export function init(options: T.TCLIInit): void {
   const flags: T.TCLIFlags = CAC(options.appName);
 
+  FormatFlags.addFormatCommand(options, flags);
   InitFlags.addInitCommand(options, flags);
   InjectIdFlags.addInjectIdCommand(options, flags);
   InjectKeywordsFlags.addInjectKeywordsCommand(options, flags);

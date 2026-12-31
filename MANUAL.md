@@ -1,6 +1,7 @@
 # Zettelcorn: CLI Documentation
 
 1. [`zettelcorn`](#-zettelcorn)
+1. [`format`](#-format-options-directory)
 1. [`init`](#-init-options-directory)
 1. [`inject.id`](#-injectid-options-directory)
 1. [`inject.keywords`](#-injectkeywords-options-directory)
@@ -13,6 +14,30 @@
 _Alias:_ `zettelcorn -h`, `zettelcorn --help`
 
 Display the help menu.
+
+## [🠕](#zettelcorn-cli-documentation) `format [options] <directory>`
+
+Remove trailing whitespace from each line in UTF-8 `.md` and `.txt` notes.
+The command shows how many files would change and asks for confirmation.
+Only `y` or `Y` confirms the change.
+
+**This removes the two spaces used for Markdown hard line breaks.**
+It applies to every line, including code blocks and YAML frontmatter.
+Indentation, blank lines, line endings and the presence or absence of a final
+newline are preserved. Files that already have clean lines are left untouched.
+
+### Options
+
+- `--markdown` limits formatting to `.md` files.
+- `--recursive` includes subdirectories. Symbolic links are skipped.
+- `--silent` skips confirmation and suppresses output.
+- `--verbose` lists the files as they are formatted.
+
+### Example
+
+```bash
+zettelcorn format --markdown --recursive ./zettelkasten
+```
 
 ## [🠕](#zettelcorn-cli-documentation) `init [options] [directory]`
 
