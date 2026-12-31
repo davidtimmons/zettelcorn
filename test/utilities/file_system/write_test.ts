@@ -17,8 +17,29 @@ describe("suite :: UTILITIES/FILE_SYSTEM/WRITE", () => {
       await FS$.writeQueuedFiles(async (_, file) => {
         written.push(file.path);
       }, { silent: true }, files);
+
       expect(written).toEqual(files.map((file) => file.path));
     }
+  });
+
+  test("writeQueuedFiles() should wait for sibling writes to settle before returning a write error", async () => {
+    let settled = false;
+    const files = [
+      { ...EMPTY_FILE, path: "fail" },
+      { ...EMPTY_FILE, path: "slow" },
+    ];
+
+    const result = await FS$.writeQueuedFiles(async (_, file) => {
+      if (file.path === "fail") {
+        throw Error("Write failed");
+      }
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      settled = true;
+    }, { silent: true }, files);
+
+    expect(result.status).toEqual(FS$.TWriteStatusCodes.WRITE_ERROR);
+    expect(result.error?.message).toEqual("Write failed");
+    expect(settled).toBe(true);
   });
 
   test("writeQueuedFiles() should return a result status", async () => {

@@ -111,19 +111,20 @@ async function _writeQueuedFileBatch<T, F>(
   options: TWriteOptions<T>,
   fileQueue: F[],
 ): Promise<TWriteResult> {
-  const promises = fileQueue.map((file) => {
-    return write(options, file);
-  });
+  const results = await Promise.allSettled(
+    fileQueue.map(async (file) => {
+      await write(options, file);
+    }),
+  );
 
-  return await Promise
-    .all(promises)
-    .then(() => {
-      return { status: TWriteStatusCodes.OK };
-    })
-    .catch((error: unknown) => {
+  for (const result of results) {
+    if (result.status === "rejected") {
       return {
         status: TWriteStatusCodes.WRITE_ERROR,
-        error: H$.toError(error),
+        error: H$.toError(result.reason),
       };
-    });
+    }
+  }
+
+  return { status: TWriteStatusCodes.OK };
 }
