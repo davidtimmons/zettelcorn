@@ -6,9 +6,9 @@ import * as Path from "node:path";
 describe("suite :: COMMANDS/FORMAT", () => {
   let directory: string;
   const note = (...parts: string[]) => Path.join(directory, ...parts);
-  const format = (flags: string[], reply = "") =>
+  const format = (flags: string[], reply = "", target = directory) =>
     Bun.spawnSync({
-      cmd: [process.execPath, "lib/zettelcorn.ts", "format", directory, ...flags],
+      cmd: [process.execPath, "lib/zettelcorn.ts", "format", target, ...flags],
       stdin: Buffer.from(reply),
     });
 
@@ -64,5 +64,49 @@ describe("suite :: COMMANDS/FORMAT", () => {
     expect(FS.readFileSync(note("image.png"), "utf8")).toBe("data ");
     expect([...FS.readFileSync(note("invalid.md"))]).toEqual([0xff, 0x20]);
     expect(FS.statSync(note("clean.md")).mtimeMs).toBe(before);
+  });
+
+  test("truncates whitespace-only files and preserves a leading BOM on blank lines", () => {
+    const bomBlankPath = note("bom-blank.md");
+    const spacesOnlyPath = note("spaces-only.md");
+    FS.writeFileSync(bomBlankPath, "\uFEFF   \n");
+    FS.writeFileSync(spacesOnlyPath, "   \t  ");
+
+    const result = format(["--silent"]);
+    expect(result.exitCode).toBe(0);
+    expect(FS.readFileSync(bomBlankPath, "utf8")).toBe("\uFEFF\n");
+    expect(FS.readFileSync(spacesOnlyPath, "utf8")).toBe("");
+  });
+
+  test("skips symlinks and UTF-8 files containing NUL bytes", () => {
+    const outside = FS.mkdtempSync(Path.join(OS.tmpdir(), "zettelcorn-format-outside-"));
+    try {
+      const outsideTarget = Path.join(outside, "target.md");
+      FS.writeFileSync(outsideTarget, "outside  \n");
+      FS.writeFileSync(note("real.md"), "real  \n");
+      FS.writeFileSync(note("nul.md"), Buffer.from("before\0after  \n"));
+      FS.symlinkSync(outsideTarget, note("link.md"), "file");
+      FS.symlinkSync(Path.join(outside, "missing.md"), note("broken.md"), "file");
+      FS.symlinkSync(outside, note("dirlink"), "dir");
+
+      const result = format(["--silent", "--recursive"]);
+      expect(result.exitCode).toBe(0);
+      expect(FS.readFileSync(note("real.md"), "utf8")).toBe("real\n");
+      expect(FS.readFileSync(outsideTarget, "utf8")).toBe("outside  \n");
+      expect(FS.readFileSync(note("nul.md"))).toEqual(Buffer.from("before\0after  \n"));
+    } finally {
+      FS.rmSync(outside, { recursive: true, force: true });
+    }
+  });
+
+  test("fails cleanly on an invalid directory", () => {
+    const missing = format([], "", note("does-not-exist"));
+    expect(missing.exitCode).toBe(1);
+    expect(missing.stderr.toString().length).toBeGreaterThan(0);
+
+    const missingSilent = format(["--silent"], "", note("does-not-exist"));
+    expect(missingSilent.exitCode).toBe(1);
+    expect(missingSilent.stdout.toString()).toBe("");
+    expect(missingSilent.stderr.toString()).toBe("");
   });
 });

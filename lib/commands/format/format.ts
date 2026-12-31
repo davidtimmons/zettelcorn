@@ -30,9 +30,9 @@ export const run: TFormatRun = async (options) => {
     const bytes = await FS.readFile(path);
     if (!isUtf8(bytes) || bytes.includes(0)) continue;
 
-    // Leave the BOM and line separators, including a final newline, intact.
+    // Leave a leading BOM and line separators, including a final newline, intact.
     const original = bytes.toString("utf8");
-    const formatted = original.replace(/[^\r\n\u2028\u2029\uFEFF]+/g, (line) => line.trimEnd());
+    const formatted = original.replace(/[^\S\r\n\u2028\u2029\uFEFF]+$/gm, "");
     if (formatted !== original) changes.push({ path, original, formatted });
   }
 
