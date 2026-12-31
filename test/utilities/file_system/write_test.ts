@@ -10,6 +10,17 @@ const EMPTY_FILE = {
 };
 
 describe("suite :: UTILITIES/FILE_SYSTEM/WRITE", () => {
+  test("writeQueuedFiles() should write every file in the final batch", async () => {
+    for (const length of [100, 101, 200, 201]) {
+      const files = Array.from({ length }, (_, i) => ({ ...EMPTY_FILE, path: String(i) }));
+      const written: string[] = [];
+      await FS$.writeQueuedFiles(async (_, file) => {
+        written.push(file.path);
+      }, { silent: true }, files);
+      expect(written).toEqual(files.map((file) => file.path));
+    }
+  });
+
   test("writeQueuedFiles() should return a result status", async () => {
     // setup
     const options = { silent: true };

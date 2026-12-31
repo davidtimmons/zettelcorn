@@ -23,8 +23,8 @@ export interface TWriteResult {
   readonly error?: Error;
 }
 
-interface TWriteFile<T> {
-  (options: T, file: TReadResult): Promise<void>;
+interface TWriteFile<T, F> {
+  (options: T, file: F): Promise<void>;
 }
 
 type TWriteOptions<T> = T & {
@@ -36,10 +36,10 @@ type TWriteOptions<T> = T & {
 
 /// LOGIC ///
 
-export async function writeQueuedFiles<T>(
-  write: TWriteFile<T>,
+export async function writeQueuedFiles<T, F = TReadResult>(
+  write: TWriteFile<T, F>,
   options: TWriteOptions<T>,
-  fileQueue: TReadResult[],
+  fileQueue: F[],
 ): Promise<TWriteResult> {
   const fileCount = fileQueue.length;
   const startWorkMsg = options.startWorkMsg ?? "Modified files:";
@@ -66,20 +66,14 @@ export async function writeQueuedFiles<T>(
   // Write files in batches to prevent large queues from freezing the process.
   // Writing files all at once will hang the CLI on large file queues (~>500).
   const batchSize = 100;
-  let i = 0;
-  let j = 100;
-
-  do {
-    const fileBatch = fileQueue.slice(i, j);
+  for (let i = 0; i < fileCount; i += batchSize) {
+    const fileBatch = fileQueue.slice(i, i + batchSize);
     const writeResult = await _writeQueuedFileBatch(write, options, fileBatch);
 
     if (writeResult.error) {
       return writeResult;
     }
-
-    i = j;
-    j += batchSize;
-  } while (j < fileCount);
+  }
 
   // Optionally notify the user all files have successfully been written.
   // Resolve all writes first so UI success message does not appear early.
@@ -112,10 +106,10 @@ export async function removeDirectory(dirPath: string) {
   }
 }
 
-async function _writeQueuedFileBatch<T>(
-  write: TWriteFile<T>,
+async function _writeQueuedFileBatch<T, F>(
+  write: TWriteFile<T, F>,
   options: TWriteOptions<T>,
-  fileQueue: TReadResult[],
+  fileQueue: F[],
 ): Promise<TWriteResult> {
   const promises = fileQueue.map((file) => {
     return write(options, file);
