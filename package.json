@@ -10,6 +10,7 @@
   "imports": {
     "#cli": "./lib/cli/mod.ts",
     "#commands": "./lib/commands/mod.ts",
+    "#command-format": "./lib/commands/format/mod.ts",
     "#command-init": "./lib/commands/init/mod.ts",
     "#command-inject-id": "./lib/commands/inject_id/mod.ts",
     "#command-inject-keywords": "./lib/commands/inject_keywords/mod.ts",

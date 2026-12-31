@@ -6,6 +6,7 @@
  */
 
 import type { CAC } from "cac";
+import type { Types as FormatTypes } from "#command-format";
 import type { Types as InitTypes } from "#command-init";
 import type { Types as InjectIdTypes } from "#command-inject-id";
 import type { Types as InjectKeywordsTypes } from "#command-inject-keywords";
@@ -19,6 +20,7 @@ export interface TCLIInit {
   readonly appName: string;
   readonly appVersion: string;
   readonly argv?: string[];
+  readonly format?: FormatTypes.TFormatRun;
   readonly init?: InitTypes.TInitRun;
   readonly injectId?: InjectIdTypes.TInjectIdRun;
   readonly injectKeywords?: InjectKeywordsTypes.TInjectKeywordsRun;
