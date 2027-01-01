@@ -20,10 +20,7 @@ export function addInjectTitleCommand(
       "inject.title <directory>",
       'Inject the detected title into a "title" key inside the YAML frontmatter',
     )
-    .option(
-      "--skip",
-      'Skip files that contain a "title" frontmatter key',
-    )
+    .option("--skip", 'Skip files that contain a "title" frontmatter key')
     .option(
       "--markdown",
       "Only modify Markdown files by looking for the *.md extension",
@@ -36,10 +33,7 @@ export function addInjectTitleCommand(
       "--silent",
       "Run command with no console output and automatic yes to prompts",
     )
-    .option(
-      "--verbose",
-      "List all files where titles were injected",
-    )
+    .option("--verbose", "List all files where titles were injected")
     .example("inject.title --recursive ./zettelkasten")
     .action(
       async (

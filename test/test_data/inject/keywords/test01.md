@@ -5,6 +5,7 @@ someKey: #not #topic #tags
 keywords:
   - foo
 ---
+
 #hello #world
 
 This is a markdown file with YAML frontmatter.

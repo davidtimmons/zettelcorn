@@ -43,9 +43,7 @@ export async function confirmChange(
     Colors.yellow(
       '2. An "id" key will be added to the frontmatter if it does not exist.',
     ),
-    Colors.yellow(
-      '3. If an ID is found it will be injected into "id".',
-    ),
+    Colors.yellow('3. If an ID is found it will be injected into "id".'),
     Colors.yellow(
       '4. If an ID is found but one already exists in "id", it will be overwritten.',
     ),
@@ -63,10 +61,7 @@ export async function confirmChange(
     `Is this what you want? Enter y or Y to confirm. Any other key will exit.`,
   ];
 
-  const msg = standardMsg.concat(
-    options.willSkip ? skipMsg : [],
-    finalMsg,
-  );
+  const msg = standardMsg.concat(options.willSkip ? skipMsg : [], finalMsg);
 
   return await $.promptUser($.formatWithEOL(msg));
 }
@@ -82,9 +77,9 @@ export function notifyUserOfExit(options: TNotifyUserOfExitOptions) {
           "No files in this directory contained an ID that matched the given pattern.",
         ),
         "This is the directory you entered: " +
-        Colors.yellow(options.directory),
+          Colors.yellow(options.directory),
         "This is the pattern you entered: " +
-        Colors.yellow(options.regex.toString()),
+          Colors.yellow(options.regex.toString()),
         "No files were changed.",
       ];
       break;

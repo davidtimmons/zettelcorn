@@ -28,15 +28,15 @@ async function runAfter(dir: string) {
 
 describe("suite :: COMMANDS/NEW_ZETTEL/NEW_ZETTEL", () => {
   test("_getZettelTemplate() should get the correct zettel template", async () => {
-    const [fileName01, fileData01, isLocal01] = await NewZettel.__private__
-      ._getZettelTemplate(MENU_OPTIONS);
+    const [fileName01, fileData01, isLocal01] =
+      await NewZettel.__private__._getZettelTemplate(MENU_OPTIONS);
 
     expect(fileName01).toEqual("{id}.md.zettel");
     expect(fileData01.length).toBeGreaterThan(0);
     expect(isLocal01).toEqual(true);
 
-    const [fileName02, fileData02, isLocal02] = await NewZettel
-      .__private__._getZettelTemplate({
+    const [fileName02, fileData02, isLocal02] =
+      await NewZettel.__private__._getZettelTemplate({
         ...MENU_OPTIONS,
         default: false,
         template: "alt",

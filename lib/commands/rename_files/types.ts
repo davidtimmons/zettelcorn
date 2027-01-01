@@ -12,9 +12,10 @@ export type TRenameFilesOptions = CLITypes.TCLIStandardOptions & {
   dashed: boolean;
 };
 
-export type TRenameFilesRunOptions = CT.TRunOptions & TRenameFilesOptions & {
-  readonly pattern: string;
-};
+export type TRenameFilesRunOptions = CT.TRunOptions &
+  TRenameFilesOptions & {
+    readonly pattern: string;
+  };
 
 export type TRenameFilesRunResult = CT.TRunResult;
 

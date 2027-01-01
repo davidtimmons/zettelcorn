@@ -28,10 +28,7 @@ export function addInjectKeywordsCommand(
       "--merge",
       'Merge found topic tags into frontmatter "keywords" instead of overwriting them',
     )
-    .option(
-      "--skip",
-      'Skip files that contain a "keywords" frontmatter key',
-    )
+    .option("--skip", 'Skip files that contain a "keywords" frontmatter key')
     .option(
       "--markdown",
       "Only modify Markdown files by looking for the *.md extension",
@@ -44,10 +41,7 @@ export function addInjectKeywordsCommand(
       "--silent",
       "Run command with no console output and automatic yes to prompts",
     )
-    .option(
-      "--verbose",
-      "List all files where keywords were injected",
-    )
+    .option("--verbose", "List all files where keywords were injected")
     .example("inject.keywords --recursive ./zettelkasten")
     .example("inject.keywords --heuristic --recursive --verbose ./zettelkasten")
     .action(

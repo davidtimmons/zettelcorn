@@ -29,8 +29,7 @@ describe("suite :: UTILITIES/HELPERS/FUNCTIONAL", () => {
 
     const actual = H$.composeFunctions()
       .apply(getValue)
-      .apply(getValue)
-      .compose;
+      .apply(getValue).compose;
 
     expect(typeof actual).toEqual("function");
   });

@@ -9,7 +9,8 @@ import * as $ from "#utilities";
 
 export const fileName = "{id}.md.zettel";
 export const fileExt = ".zettel";
-export const fileData = $.formatWithEOL(`
+export const fileData = $.formatWithEOL(
+  `
 ---
 title:
 id: {id}
@@ -25,4 +26,5 @@ Links:
 
 ---
 References:
-`.trimStart());
+`.trimStart(),
+);

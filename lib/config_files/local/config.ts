@@ -10,7 +10,8 @@ import { fileName as ZettelFileName } from "./zettel.ts";
 
 export const fileName = "zettelcorn_config.yaml";
 export const fileExt = ".yaml";
-export const fileData = $.formatWithEOL(`
+export const fileData = $.formatWithEOL(
+  `
 # ZETTELCORN CONFIGURATION
 # Visit https://github.com/davidtimmons/zettelcorn to read more about this file.
 
@@ -20,4 +21,5 @@ export const fileData = $.formatWithEOL(`
 zettel_templates:
   default: "${ZettelFileName}"            # Default file template used to create a new zettel
   # alt: "{id}.md.alt.zettel"          # Any number of alternate specialized templates may also be used
-`.trimStart());
+`.trimStart(),
+);

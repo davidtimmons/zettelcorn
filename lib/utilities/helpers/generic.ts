@@ -13,8 +13,11 @@ type TDictionary = { [key: string]: any };
 /// LOGIC ///
 
 export function isObjectLiteral(maybeObject: unknown): boolean {
-  return typeof maybeObject === "object" && maybeObject !== null &&
-    !Array.isArray(maybeObject);
+  return (
+    typeof maybeObject === "object" &&
+    maybeObject !== null &&
+    !Array.isArray(maybeObject)
+  );
 }
 
 export function isEmpty(maybeEmpty: unknown): boolean {
@@ -30,7 +33,8 @@ export function isEmpty(maybeEmpty: unknown): boolean {
   const isEmptyArray = Array.isArray(maybeEmpty) && maybeEmpty.length <= 0;
   if (isEmptyArray) return true;
 
-  const isEmptyObject = isObjectLiteral(maybeEmpty) &&
+  const isEmptyObject =
+    isObjectLiteral(maybeEmpty) &&
     Object.keys(maybeEmpty as object).length <= 0;
   if (isEmptyObject) return true;
 

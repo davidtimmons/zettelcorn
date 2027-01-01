@@ -54,14 +54,17 @@ describe("suite :: COMMANDS/INJECT_TITLE/INJECT_TITLE", () => {
   });
 
   test("_yamlTransformation() should handle menu options when injecting a title", () => {
-    const actual = _yamlTransformation({
-      ...MENU_OPTIONS,
-      skip: true,
-    }, {
-      ...TRANSFORM_OPTIONS,
-      fileContent: "# Hello World",
-      fileYAML: { title: "Foo Bar Baz" },
-    });
+    const actual = _yamlTransformation(
+      {
+        ...MENU_OPTIONS,
+        skip: true,
+      },
+      {
+        ...TRANSFORM_OPTIONS,
+        fileContent: "# Hello World",
+        fileYAML: { title: "Foo Bar Baz" },
+      },
+    );
     expect(actual).toEqual({ title: "Foo Bar Baz" });
   });
 

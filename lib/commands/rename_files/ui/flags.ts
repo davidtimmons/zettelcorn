@@ -20,10 +20,7 @@ export function addRenameFilesCommand(
       "rename.files <directory> <pattern>",
       "Rename files containing YAML frontmatter",
     )
-    .option(
-      "--dashed",
-      "Substitute dashes for spaces in the file name",
-    )
+    .option("--dashed", "Substitute dashes for spaces in the file name")
     .option(
       "--markdown",
       "Only modify Markdown files by looking for the *.md extension",

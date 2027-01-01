@@ -10,4 +10,5 @@ dictionary:
   number: 123
   bool: true
 ---
+
 This is a markdown file with YAML frontmatter.

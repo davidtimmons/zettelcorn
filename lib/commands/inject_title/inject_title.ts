@@ -36,11 +36,15 @@ export async function run(
     await _confirmChangeWithUser(options, fileQueue);
   }
 
-  const writeResult = await $.writeQueuedFiles(_write, {
-    ...options,
-    startWorkMsg: `Injected files:`,
-    endWorkMsg: `${fileQueue.length} files injected with a YAML title.`,
-  }, fileQueue);
+  const writeResult = await $.writeQueuedFiles(
+    _write,
+    {
+      ...options,
+      startWorkMsg: `Injected files:`,
+      endWorkMsg: `${fileQueue.length} files injected with a YAML title.`,
+    },
+    fileQueue,
+  );
 
   let status: TStatusCodes;
   if (writeResult.status === $.TWriteStatusCodes.OK) {

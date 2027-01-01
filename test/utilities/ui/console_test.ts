@@ -49,7 +49,9 @@ describe("suite :: UTILITIES/UI/CONSOLE", () => {
     expect(_paint(UI$.TUIStyles.BOLD)("hello world")).toContain("hello world");
     expect(_paint(UI$.TUIStyles.CYAN)("hello world")).toContain("hello world");
     expect(_paint(UI$.TUIStyles.GREEN)("hello world")).toContain("hello world");
-    expect(_paint(UI$.TUIStyles.YELLOW)("hello world")).toContain("hello world");
+    expect(_paint(UI$.TUIStyles.YELLOW)("hello world")).toContain(
+      "hello world",
+    );
     expect(_paint()("hello world")).toEqual("hello world");
   });
 });

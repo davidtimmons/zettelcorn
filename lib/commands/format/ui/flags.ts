@@ -28,10 +28,7 @@ export function addFormatCommand(
       "--silent",
       "Run command with no console output and automatic yes to prompts",
     )
-    .option(
-      "--verbose",
-      "List all files that were formatted",
-    )
+    .option("--verbose", "List all files that were formatted")
     .example("format --markdown --recursive ./zettelkasten")
     .action(async (directory: string, args: CLITypes.TCLIStandardOptions) => {
       const silent = Boolean(args.silent);

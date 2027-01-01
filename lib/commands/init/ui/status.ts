@@ -46,7 +46,7 @@ export function notifyUserOfExit(options: TNotifyUserOfExitOptions) {
       message = [
         Colors.red("The directory you entered does not exist."),
         "This is the directory you entered: " +
-        Colors.yellow(options.directory),
+          Colors.yellow(options.directory),
         "No files were created.",
       ];
       break;
@@ -57,7 +57,7 @@ export function notifyUserOfExit(options: TNotifyUserOfExitOptions) {
           "A Zettelcorn configuration directory already exists at this location.",
         ),
         "This is the directory that exists: " +
-        Colors.yellow(Path.join(options.directory, options.configDirectory)),
+          Colors.yellow(Path.join(options.directory, options.configDirectory)),
         "The --force option will replace an existing configuration directory with default values.",
         "No files were created.",
       ];
@@ -69,7 +69,7 @@ export function notifyUserOfExit(options: TNotifyUserOfExitOptions) {
           "There was an unexpected error when writing files to the Zettelcorn directory.",
         ),
         "This is the directory where the problem occurred: " +
-        Colors.yellow(Path.join(options.directory, options.configDirectory)),
+          Colors.yellow(Path.join(options.directory, options.configDirectory)),
       ];
       if (options.error) {
         message.push(

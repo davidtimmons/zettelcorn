@@ -65,7 +65,7 @@ export function notifyUserOfExit(options: TNotifyUserOfExitOptions) {
       message = [
         Colors.red("No files in this directory contain YAML frontmatter."),
         "This is the directory you entered: " +
-        Colors.yellow(options.directory),
+          Colors.yellow(options.directory),
         "No files were changed.",
       ];
       break;

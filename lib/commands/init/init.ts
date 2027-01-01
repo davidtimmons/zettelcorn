@@ -98,10 +98,12 @@ async function _writeConfigFiles(
     await $.removeDirectory(writePath);
   }
   FS.mkdirSync(writePath);
-  return Promise.all(configFiles.map((configFile) => {
-    const [filePath, fileData] = configFile;
-    return FS.promises.writeFile(filePath, fileData, "utf8");
-  }));
+  return Promise.all(
+    configFiles.map((configFile) => {
+      const [filePath, fileData] = configFile;
+      return FS.promises.writeFile(filePath, fileData, "utf8");
+    }),
+  );
 }
 
 async function _undoWriteConfigFiles(writePath: string, silent: boolean) {

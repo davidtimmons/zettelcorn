@@ -49,11 +49,7 @@ export function notifyUserOfChange(
   lastValue: any,
   options?: TLogOptions,
 ) {
-  const message = [
-    "",
-    firstValue,
-    lastValue,
-  ];
+  const message = ["", firstValue, lastValue];
   notifyUser(message, options);
 }
 

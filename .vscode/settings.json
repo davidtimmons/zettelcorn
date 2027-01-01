@@ -1,9 +1,5 @@
 {
-  "cSpell.words": [
-    "zettel",
-    "zettelcorn",
-    "zettelkasten"
-  ],
+  "cSpell.words": ["zettel", "zettelcorn", "zettelkasten"],
   "editor.tabSize": 2,
   "markdown.extension.toc.updateOnSave": false
 }

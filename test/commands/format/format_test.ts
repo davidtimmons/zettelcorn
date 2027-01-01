@@ -35,7 +35,10 @@ describe("suite :: COMMANDS/FORMAT", () => {
 
   test("trims trailing whitespace without reserializing YAML or changing newlines", () => {
     const path = note("note.md");
-    FS.writeFileSync(path, "\uFEFF---  \r\ntitle: 'Title' # note\t\r\n---\r\n  body  \n \t\nend\t");
+    FS.writeFileSync(
+      path,
+      "\uFEFF---  \r\ntitle: 'Title' # note\t\r\n---\r\n  body  \n \t\nend\t",
+    );
     const result = format(["--silent", "--verbose"]);
     expect(result.exitCode).toBe(0);
     expect(result.stdout.toString()).toBe("");
@@ -79,21 +82,29 @@ describe("suite :: COMMANDS/FORMAT", () => {
   });
 
   test("skips symlinks and UTF-8 files containing NUL bytes", () => {
-    const outside = FS.mkdtempSync(Path.join(OS.tmpdir(), "zettelcorn-format-outside-"));
+    const outside = FS.mkdtempSync(
+      Path.join(OS.tmpdir(), "zettelcorn-format-outside-"),
+    );
     try {
       const outsideTarget = Path.join(outside, "target.md");
       FS.writeFileSync(outsideTarget, "outside  \n");
       FS.writeFileSync(note("real.md"), "real  \n");
       FS.writeFileSync(note("nul.md"), Buffer.from("before\0after  \n"));
       FS.symlinkSync(outsideTarget, note("link.md"), "file");
-      FS.symlinkSync(Path.join(outside, "missing.md"), note("broken.md"), "file");
+      FS.symlinkSync(
+        Path.join(outside, "missing.md"),
+        note("broken.md"),
+        "file",
+      );
       FS.symlinkSync(outside, note("dirlink"), "dir");
 
       const result = format(["--silent", "--recursive"]);
       expect(result.exitCode).toBe(0);
       expect(FS.readFileSync(note("real.md"), "utf8")).toBe("real\n");
       expect(FS.readFileSync(outsideTarget, "utf8")).toBe("outside  \n");
-      expect(FS.readFileSync(note("nul.md"))).toEqual(Buffer.from("before\0after  \n"));
+      expect(FS.readFileSync(note("nul.md"))).toEqual(
+        Buffer.from("before\0after  \n"),
+      );
     } finally {
       FS.rmSync(outside, { recursive: true, force: true });
     }

@@ -43,9 +43,7 @@ export async function confirmChange(
     Colors.yellow(
       '2. A "title" key will be added to the frontmatter if it does not exist.',
     ),
-    Colors.yellow(
-      '3. If a title is found it will be injected into "title".',
-    ),
+    Colors.yellow('3. If a title is found it will be injected into "title".'),
     Colors.yellow(
       '4. If a title is found but one already exists in "title", it will be overwritten.',
     ),
@@ -63,10 +61,7 @@ export async function confirmChange(
     `Is this what you want? Enter y or Y to confirm. Any other key will exit.`,
   ];
 
-  const msg = standardMsg.concat(
-    options.willSkip ? skipMsg : [],
-    finalMsg,
-  );
+  const msg = standardMsg.concat(options.willSkip ? skipMsg : [], finalMsg);
 
   return await $.promptUser($.formatWithEOL(msg));
 }
@@ -82,7 +77,7 @@ export function notifyUserOfExit(options: TNotifyUserOfExitOptions) {
           "No files in this directory contained a Markdown-style title.",
         ),
         "This is the directory you entered: " +
-        Colors.yellow(options.directory),
+          Colors.yellow(options.directory),
         "No files were changed.",
       ];
       break;

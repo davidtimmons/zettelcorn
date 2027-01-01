@@ -5,5 +5,5 @@
 # a default template, but every other template is optional.
 
 zettel_templates:
-  default: "{id}.md.zettel"            # Default file template used to create a new zettel
-  alt: "{id}-alt.md.alt.zettel"        # Any number of alternate specialized templates may also be used
+  default: "{id}.md.zettel" # Default file template used to create a new zettel
+  alt: "{id}-alt.md.alt.zettel" # Any number of alternate specialized templates may also be used

@@ -48,36 +48,45 @@ describe("suite :: COMMANDS/INJECT_KEYWORDS/INJECT_KEYWORDS", () => {
     expect(actual03).toEqual({ keywords: ["hello", "world"] });
 
     const shouldThrow = () =>
-      _yamlTransformation({
-        ...MENU_OPTIONS,
-        merge: true,
-      }, {
-        ...TRANSFORM_OPTIONS,
-        fileContent: "#hi",
-        fileYAML: { keywords: 42 },
-      });
+      _yamlTransformation(
+        {
+          ...MENU_OPTIONS,
+          merge: true,
+        },
+        {
+          ...TRANSFORM_OPTIONS,
+          fileContent: "#hi",
+          fileYAML: { keywords: 42 },
+        },
+      );
     expect(shouldThrow).toThrow();
   });
 
   test("_yamlTransformation() should handle menu options when injecting topic tags", () => {
-    const actual01 = _yamlTransformation({
-      ...MENU_OPTIONS,
-      skip: true,
-    }, {
-      ...TRANSFORM_OPTIONS,
-      fileContent: "#hello #world",
-      fileYAML: { keywords: ["foo"] },
-    });
+    const actual01 = _yamlTransformation(
+      {
+        ...MENU_OPTIONS,
+        skip: true,
+      },
+      {
+        ...TRANSFORM_OPTIONS,
+        fileContent: "#hello #world",
+        fileYAML: { keywords: ["foo"] },
+      },
+    );
     expect(actual01).toEqual({ keywords: ["foo"] });
 
-    const actual02 = _yamlTransformation({
-      ...MENU_OPTIONS,
-      merge: true,
-    }, {
-      ...TRANSFORM_OPTIONS,
-      fileContent: "#hello #world",
-      fileYAML: { keywords: ["foo"] },
-    });
+    const actual02 = _yamlTransformation(
+      {
+        ...MENU_OPTIONS,
+        merge: true,
+      },
+      {
+        ...TRANSFORM_OPTIONS,
+        fileContent: "#hello #world",
+        fileYAML: { keywords: ["foo"] },
+      },
+    );
     expect(actual02).toEqual({ keywords: ["hello", "world", "foo"] });
   });
 

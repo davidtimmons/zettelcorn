@@ -12,11 +12,18 @@ const EMPTY_FILE = {
 describe("suite :: UTILITIES/FILE_SYSTEM/WRITE", () => {
   test("writeQueuedFiles() should write every file in the final batch", async () => {
     for (const length of [100, 101, 200, 201]) {
-      const files = Array.from({ length }, (_, i) => ({ ...EMPTY_FILE, path: String(i) }));
+      const files = Array.from({ length }, (_, i) => ({
+        ...EMPTY_FILE,
+        path: String(i),
+      }));
       const written: string[] = [];
-      await FS$.writeQueuedFiles(async (_, file) => {
-        written.push(file.path);
-      }, { silent: true }, files);
+      await FS$.writeQueuedFiles(
+        async (_, file) => {
+          written.push(file.path);
+        },
+        { silent: true },
+        files,
+      );
 
       expect(written).toEqual(files.map((file) => file.path));
     }
@@ -29,13 +36,17 @@ describe("suite :: UTILITIES/FILE_SYSTEM/WRITE", () => {
       { ...EMPTY_FILE, path: "slow" },
     ];
 
-    const result = await FS$.writeQueuedFiles(async (_, file) => {
-      if (file.path === "fail") {
-        throw Error("Write failed");
-      }
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
-      settled = true;
-    }, { silent: true }, files);
+    const result = await FS$.writeQueuedFiles(
+      async (_, file) => {
+        if (file.path === "fail") {
+          throw Error("Write failed");
+        }
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        settled = true;
+      },
+      { silent: true },
+      files,
+    );
 
     expect(result.status).toEqual(FS$.TWriteStatusCodes.WRITE_ERROR);
     expect(result.error?.message).toEqual("Write failed");

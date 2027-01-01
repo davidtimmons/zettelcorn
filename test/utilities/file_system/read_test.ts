@@ -68,7 +68,9 @@ describe("suite :: UTILITIES/FILE_SYSTEM/READ", () => {
     });
 
     expect(results01.length).toEqual(3);
-    results01.forEach((result01) => expect(result01.meta.length).toBeGreaterThan(0));
+    results01.forEach((result01) =>
+      expect(result01.meta.length).toBeGreaterThan(0),
+    );
 
     const results02 = await FS$.buildFileQueue({
       directory: "test/test_data/filter",

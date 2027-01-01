@@ -47,18 +47,21 @@ export async function run(
   // Compose the function that renames all selected files on the drive.
   const applyPattern = $.composeFunctions()
     .apply($.generateGetterFromTokenExp(options.pattern))
-    .applyIf(options.dashed, $.dasherize)
-    .compose;
+    .applyIf(options.dashed, $.dasherize).compose;
 
   if (!options.silent) {
     await _confirmChangeWithUser(options, fileQueue, applyPattern);
   }
 
-  const writeResult = await $.writeQueuedFiles(_write, {
-    ...options,
-    applyPattern,
-    startWorkMsg: `Renamed files:`,
-  }, fileQueue);
+  const writeResult = await $.writeQueuedFiles(
+    _write,
+    {
+      ...options,
+      applyPattern,
+      startWorkMsg: `Renamed files:`,
+    },
+    fileQueue,
+  );
 
   let status: TStatusCodes;
   if (writeResult.status === $.TWriteStatusCodes.OK) {

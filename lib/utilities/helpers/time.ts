@@ -58,7 +58,8 @@ export function getSecond(date?: Date): number {
  */
 export function getTimestamp(date?: Date): number {
   const _date = date ?? new Date();
-  const timestamp = getSecond(_date) +
+  const timestamp =
+    getSecond(_date) +
     getMinute(_date) * 100 +
     getHour(_date) * 10_000 +
     getDay(_date) * 1_000_000 +

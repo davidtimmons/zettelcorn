@@ -44,9 +44,7 @@ export async function confirmChange(
     Colors.yellow(
       '2. A "keywords" key will be added to the frontmatter if it does not exist.',
     ),
-    Colors.yellow(
-      '3. Found topic tags will be injected into "keywords".',
-    ),
+    Colors.yellow('3. Found topic tags will be injected into "keywords".'),
   ];
 
   const mergeMsg = [
@@ -94,7 +92,7 @@ export function notifyUserOfExit(options: TNotifyUserOfExitOptions) {
       message = [
         Colors.red("No files in this directory contained topic tags."),
         "This is the directory you entered: " +
-        Colors.yellow(options.directory),
+          Colors.yellow(options.directory),
         "No files were changed.",
       ];
       break;

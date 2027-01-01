@@ -28,17 +28,11 @@ export function addInitCommand(
       "--silent",
       "Run command with no console output and automatic yes to prompts",
     )
-    .option(
-      "--verbose",
-      "List all configuration files that were created",
-    )
+    .option("--verbose", "List all configuration files that were created")
     .example("init --silent")
     .example('init --verbose "./zettelkasten"')
     .action(
-      async (
-        directory: string,
-        options: Types.TInitOptions,
-      ): Promise<void> => {
+      async (directory: string, options: Types.TInitOptions): Promise<void> => {
         await init({
           directory: directory || process.cwd(),
           force: Boolean(options.force),

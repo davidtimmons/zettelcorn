@@ -64,11 +64,7 @@ export function parseYAML(rawYAML: string): TYAML {
 }
 
 export function convertYAMLtoFrontmatter(yaml: TYAML): string {
-  const frontmatter = [
-    "---",
-    convertYAMLtoText(yaml).trim(),
-    "---",
-  ];
+  const frontmatter = ["---", convertYAMLtoText(yaml).trim(), "---"];
 
   return UI$.formatWithEOL(frontmatter);
 }
@@ -90,10 +86,7 @@ export function removeFrontmatter(fileContent: string): string {
 export function prependFrontmatter(fileContent: string, yaml: TYAML): string {
   const shavedFile = removeFrontmatter(fileContent);
   const frontmatter = convertYAMLtoFrontmatter(yaml);
-  const newFile = [
-    frontmatter,
-    shavedFile,
-  ].join("\n");
+  const newFile = [frontmatter, shavedFile].join("\n");
 
   return UI$.formatWithEOL(newFile);
 }

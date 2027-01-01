@@ -61,14 +61,17 @@ describe("suite :: COMMANDS/INJECT_ID/INJECT_ID", () => {
   });
 
   test("_yamlTransformation() should handle menu options when injecting an ID", () => {
-    const actual = _yamlTransformation({
-      ...MENU_OPTIONS,
-      skip: true,
-    }, {
-      ...TRANSFORM_OPTIONS,
-      fileContent: "12345678987654",
-      fileYAML: { id: 123 },
-    });
+    const actual = _yamlTransformation(
+      {
+        ...MENU_OPTIONS,
+        skip: true,
+      },
+      {
+        ...TRANSFORM_OPTIONS,
+        fileContent: "12345678987654",
+        fileYAML: { id: 123 },
+      },
+    );
     expect(actual).toEqual({ id: 123 });
   });
 

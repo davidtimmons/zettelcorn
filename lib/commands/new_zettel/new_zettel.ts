@@ -184,22 +184,23 @@ function _writeZettelFiles(
     const date = new Date();
     date.setSeconds(i + date.getSeconds());
 
-    const tokenValues = Object.values(ConfigFiles.MetaData.tokens)
-      .reduce<Record<string, unknown>>((accum, tokenData) => {
-        let tokenValue;
-        switch (tokenData.id) {
-          case "id":
-            tokenValue = tokenData.create(date);
-            break;
-          default:
-            tokenValue = tokenData.create();
-        }
+    const tokenValues = Object.values(ConfigFiles.MetaData.tokens).reduce<
+      Record<string, unknown>
+    >((accum, tokenData) => {
+      let tokenValue;
+      switch (tokenData.id) {
+        case "id":
+          tokenValue = tokenData.create(date);
+          break;
+        default:
+          tokenValue = tokenData.create();
+      }
 
-        return {
-          ...accum,
-          [tokenData.id]: tokenValue,
-        };
-      }, {});
+      return {
+        ...accum,
+        [tokenData.id]: tokenValue,
+      };
+    }, {});
 
     const newFileName = createFileName(tokenValues);
     const newFilePath = Path.join(writePath, newFileName);

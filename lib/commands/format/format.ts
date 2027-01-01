@@ -45,19 +45,26 @@ export const run: TFormatRun = async (options) => {
   }
 
   const verbose = options.verbose && !options.silent;
-  const result = await $.writeQueuedFiles(async (_, file) => {
-    const stat = await FS.lstat(file.path);
-    if (!stat.isFile() || (await $.readTextFile(file.path)) !== file.original) {
-      throw Error(`File changed before formatting: ${file.path}`);
-    }
-    await $.writeExistingTextFile(file.path, file.formatted);
-    $.maybeNotifyUser(verbose, file.path);
-  }, {
-    silent: options.silent,
-    verbose,
-    startWorkMsg: "Formatted files:",
-    endWorkMsg: `Formatted ${changes.length} ${changes.length === 1 ? "file" : "files"}.`,
-  }, changes);
+  const result = await $.writeQueuedFiles(
+    async (_, file) => {
+      const stat = await FS.lstat(file.path);
+      if (
+        !stat.isFile() ||
+        (await $.readTextFile(file.path)) !== file.original
+      ) {
+        throw Error(`File changed before formatting: ${file.path}`);
+      }
+      await $.writeExistingTextFile(file.path, file.formatted);
+      $.maybeNotifyUser(verbose, file.path);
+    },
+    {
+      silent: options.silent,
+      verbose,
+      startWorkMsg: "Formatted files:",
+      endWorkMsg: `Formatted ${changes.length} ${changes.length === 1 ? "file" : "files"}.`,
+    },
+    changes,
+  );
 
   if (result.error) throw result.error;
   return { status: TStatusCodes.OK };

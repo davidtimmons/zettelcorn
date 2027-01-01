@@ -34,9 +34,9 @@ export async function confirmChange(
 ): Promise<TUserResponse> {
   const startMsg = [
     Colors.cyan(options.total.toString()) +
-    ` new zettel ${
-      options.total === 1 ? "file" : "files"
-    } will be written to this directory:`,
+      ` new zettel ${
+        options.total === 1 ? "file" : "files"
+      } will be written to this directory:`,
     Colors.cyan(options.zettelDir),
     "",
     `The file ${
@@ -46,7 +46,8 @@ export async function confirmChange(
     "",
   ];
 
-  const templateMsg = "All new file content will match " +
+  const templateMsg =
+    "All new file content will match " +
     (options.isLocal
       ? "your " + Colors.cyan("local template file") + "."
       : "the " + Colors.cyan("default template") + ".");
@@ -85,7 +86,7 @@ export function notifyUserOfExit(options: TNotifyUserOfExitOptions) {
       message = [
         Colors.red("The directory you entered does not exist."),
         "This is the directory you entered: " +
-        Colors.yellow(options.directory),
+          Colors.yellow(options.directory),
         "No files were created.",
       ];
       break;
@@ -93,8 +94,7 @@ export function notifyUserOfExit(options: TNotifyUserOfExitOptions) {
     case TExitCodes.NO_FILE_FOUND:
       message = [
         Colors.red("The template you entered does not exist."),
-        "This is the template you entered: " +
-        Colors.yellow(options.template),
+        "This is the template you entered: " + Colors.yellow(options.template),
         "No files were created.",
       ];
       break;
@@ -105,7 +105,7 @@ export function notifyUserOfExit(options: TNotifyUserOfExitOptions) {
           "The total number of zettel files to be created must be an integer greater than 0.",
         ),
         "This is the total you entered: " +
-        Colors.yellow(options.total.toString()),
+          Colors.yellow(options.total.toString()),
         "No files were created.",
       ];
       break;
@@ -116,7 +116,7 @@ export function notifyUserOfExit(options: TNotifyUserOfExitOptions) {
           "There was an unexpected error when writing files to the zettel directory.",
         ),
         "This is the directory where the problem occurred: " +
-        Colors.yellow(options.directory),
+          Colors.yellow(options.directory),
       ];
       if (options.error) {
         message.push(

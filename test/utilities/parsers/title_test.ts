@@ -9,20 +9,24 @@ describe("suite :: UTILITIES/PARSERS/TITLE", () => {
     expect(T$.findH1Title("   # Hello World")).toEqual("");
 
     expect(
-      T$.findH1Title($.formatWithEOL([
-        "# This is an H1 title.",
-        "This is some text.",
-        "Another #thing down here.",
-      ])),
+      T$.findH1Title(
+        $.formatWithEOL([
+          "# This is an H1 title.",
+          "This is some text.",
+          "Another #thing down here.",
+        ]),
+      ),
     ).toEqual("# This is an H1 title.");
 
     expect(
-      T$.findH1Title($.formatWithEOL([
-        "#   ",
-        "This is some text.",
-        "     # This is another H1 title.    ",
-        "Another #thing down here.",
-      ])),
+      T$.findH1Title(
+        $.formatWithEOL([
+          "#   ",
+          "This is some text.",
+          "     # This is another H1 title.    ",
+          "Another #thing down here.",
+        ]),
+      ),
     ).toEqual("# This is another H1 title.");
   });
 

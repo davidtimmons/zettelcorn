@@ -1,8 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  FileSystemUtilities as FS$,
-  HelpersUtilities as H$,
-} from "#utilities";
+import { FileSystemUtilities as FS$, HelpersUtilities as H$ } from "#utilities";
 
 describe("suite :: UTILITIES/HELPERS/GENERIC", () => {
   test("isObjectLiteral() should check if the argument is an object", () => {

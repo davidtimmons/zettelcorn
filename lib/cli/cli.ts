@@ -45,11 +45,11 @@ function _tryParse(flags: T.TCLIFlags, argv?: string[]): void {
   } catch (err) {
     if (err instanceof Error && err.name === "CACError") {
       process.exitCode = 1;
-      console.error([
-        `error: ${err.message}`,
-        "",
-        "For more information, try --help",
-      ].join("\r\n"));
+      console.error(
+        [`error: ${err.message}`, "", "For more information, try --help"].join(
+          "\r\n",
+        ),
+      );
     } else {
       throw err;
     }

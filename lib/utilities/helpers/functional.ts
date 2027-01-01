@@ -63,7 +63,10 @@ export function doIf(
   }
 }
 
-export function doOnlyIf(condition: boolean, right: TAnyFunction): TAnyFunction {
+export function doOnlyIf(
+  condition: boolean,
+  right: TAnyFunction,
+): TAnyFunction {
   if (condition) {
     return right;
   } else {

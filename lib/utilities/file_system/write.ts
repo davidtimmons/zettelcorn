@@ -43,8 +43,7 @@ export async function writeQueuedFiles<T, F = TReadResult>(
 ): Promise<TWriteResult> {
   const fileCount = fileQueue.length;
   const startWorkMsg = options.startWorkMsg ?? "Modified files:";
-  const endWorkMsg = options.endWorkMsg ??
-    `Processed ${fileCount} files.`;
+  const endWorkMsg = options.endWorkMsg ?? `Processed ${fileCount} files.`;
 
   // End early when there are no files to write.
   if (fileQueue.length === 0) {

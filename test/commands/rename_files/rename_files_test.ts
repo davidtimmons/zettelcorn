@@ -28,19 +28,22 @@ describe("suite :: COMMANDS/RENAME_FILES/RENAME_FILES", () => {
     const oldPathReal = FS.realpathSync(oldPath);
     expect(oldPathReal.length).toBeGreaterThan(0);
 
-    await _write({
-      applyPattern: (_x: any) => "hello.md",
-      ...MENU_OPTIONS,
-      dashed: true,
-      directory: basePath,
-      pattern: "hello-",
-    }, {
-      fileContent: "",
-      fileName: "test.md",
-      meta: {},
-      path: oldPath,
-      yaml: {},
-    });
+    await _write(
+      {
+        applyPattern: (_x: any) => "hello.md",
+        ...MENU_OPTIONS,
+        dashed: true,
+        directory: basePath,
+        pattern: "hello-",
+      },
+      {
+        fileContent: "",
+        fileName: "test.md",
+        meta: {},
+        path: oldPath,
+        yaml: {},
+      },
+    );
 
     const newPathReal = FS.realpathSync(newPath);
     expect(newPathReal.length).toBeGreaterThan(0);

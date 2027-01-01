@@ -26,8 +26,8 @@ interface TTokenList {
 
 /// LOGIC ///
 
-const LEFT_BRACKET = /{/ig;
-const RIGHT_BRACKET = /}/ig;
+const LEFT_BRACKET = /{/gi;
+const RIGHT_BRACKET = /}/gi;
 
 export function hasTokenExp(pattern: string): boolean {
   const leftBracket = pattern.search(LEFT_BRACKET);

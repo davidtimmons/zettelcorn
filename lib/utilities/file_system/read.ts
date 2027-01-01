@@ -70,10 +70,10 @@ export async function buildFileQueue(
   const rootDirectory: string = FS.realpathSync(options.directory);
   const walkResults: TReadResult[] = [];
 
-  const metaTransformation: TTransform = options.metaTransformation ||
-    (() => null);
-  const yamlTransformation: TTransformYAML = options.yamlTransformation ||
-    (({ fileYAML }) => fileYAML);
+  const metaTransformation: TTransform =
+    options.metaTransformation || (() => null);
+  const yamlTransformation: TTransformYAML =
+    options.yamlTransformation || (({ fileYAML }) => fileYAML);
 
   for await (const entity of _walkDirectory(rootDirectory)) {
     const { path: entryPath, name, isDirectory } = entity;
@@ -147,9 +147,9 @@ export async function getLocalConfigFile(
   const baseReadPath = Path.join(process.cwd(), localDirectory);
   const configExists = await doesFileOrDirectoryExist(baseReadPath);
   if (configExists) {
-    for (
-      const dirEntry of FS.readdirSync(baseReadPath, { withFileTypes: true })
-    ) {
+    for (const dirEntry of FS.readdirSync(baseReadPath, {
+      withFileTypes: true,
+    })) {
       const name = dirEntry.name;
       const isConfigFile = name.indexOf(fileNameSubstring) >= 0;
       if (isConfigFile) {
