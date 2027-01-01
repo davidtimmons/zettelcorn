@@ -21,10 +21,11 @@
     "#utilities": "./lib/utilities/mod.ts"
   },
   "scripts": {
+    "compile": "bun build --compile ./lib/zettelcorn.ts --outfile ./dist/zettelcorn",
+    "format": "bun fmt",
     "start": "bun run ./lib/zettelcorn.ts",
     "test": "bun test",
-    "typecheck": "bun --bun tsc --noEmit",
-    "compile": "bun build --compile ./lib/zettelcorn.ts --outfile ./dist/zettelcorn"
+    "typecheck": "bun --bun tsc --noEmit"
   },
   "dependencies": {
     "cac": "^7.1.1",
