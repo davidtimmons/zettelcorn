@@ -17,26 +17,35 @@ Display the help menu.
 
 ## [🠕](#zettelcorn-cli-documentation) `format [options] <directory>`
 
-Remove trailing whitespace from each line in UTF-8 `.md` and `.txt` notes.
-The command shows how many files would change and asks for confirmation.
-Only `y` or `Y` confirms the change.
+Remove trailing whitespace from .md and .txt files.
 
-**This removes the two spaces used for Markdown hard line breaks.**
-It applies to every line, including code blocks and YAML frontmatter.
-Indentation, blank lines, line endings and the presence or absence of a final
-newline are preserved. Files that already have clean lines are left untouched.
+### API
 
-### Options
+- `directory` - The directory to search for zettels
+- `[options]`:
+  - `--markdown` - Only modify Markdown files by looking for the *.md extension
+  - `--recursive` - Run command on a directory and all its sub-directories
+  - `--silent` - Run command with no console output and automatic yes to prompts
+  - `--verbose` - List all files that were formatted
+  - `-h, --help` - Display the help message for this command
 
-- `--markdown` limits formatting to `.md` files.
-- `--recursive` includes subdirectories. Symbolic links are skipped.
-- `--silent` skips confirmation and suppresses output.
-- `--verbose` lists the files as they are formatted.
+### Notes
+
+- **This removes the two spaces used for Markdown hard line breaks.**
+- Trailing whitespace is removed from every line, including code blocks and YAML frontmatter.
+- Indentation, blank lines, line endings, a leading UTF-8 BOM, and the presence or absence of a final newline are preserved.
+- Symbolic links, non-UTF-8 files, and files that already have clean lines are left untouched.
+- The command shows how many files would change and asks for confirmation. Only `y` or `Y` confirms the change.
 
 ### Example
 
+Suppose you have zettels with trailing spaces or tabs saved in your Zettelkasten.
+
+Running `format` with the following command would remove trailing whitespace from all Markdown
+zettels saved in and under that directory.
+
 ```bash
-zettelcorn format --markdown --recursive ./zettelkasten
+$> zettelcorn format --markdown --recursive ./my-directory
 ```
 
 ## [🠕](#zettelcorn-cli-documentation) `init [options] [directory]`

@@ -12,12 +12,27 @@ export function addFormatCommand(
   if (!format) return;
 
   flags
-    .command("format <directory>", "Trim trailing whitespace in .md and .txt notes")
-    .option("--markdown", "Only modify Markdown files with the .md extension")
-    .option("--recursive", "Include notes in subdirectories")
-    .option("--silent", "Skip the confirmation and suppress output")
-    .option("--verbose", "List each formatted file")
-    .example("format --recursive ./zettelkasten")
+    .command(
+      "format <directory>",
+      "Remove trailing whitespace from .md and .txt files",
+    )
+    .option(
+      "--markdown",
+      "Only modify Markdown files by looking for the *.md extension",
+    )
+    .option(
+      "--recursive",
+      "Run command on a directory and all its sub-directories",
+    )
+    .option(
+      "--silent",
+      "Run command with no console output and automatic yes to prompts",
+    )
+    .option(
+      "--verbose",
+      "List all files that were formatted",
+    )
+    .example("format --markdown --recursive ./zettelkasten")
     .action(async (directory: string, args: CLITypes.TCLIStandardOptions) => {
       const silent = Boolean(args.silent);
       try {
